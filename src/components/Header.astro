@@ -33,7 +33,7 @@ import { SITE, NAV, LINKS } from "../data/site";
       <button
         type="button"
         id="theme-toggle"
-        class="grid size-9 place-items-center rounded-lg border border-line text-ink-dim transition-colors hover:bg-elevated hover:text-ink"
+        class="grid size-11 place-items-center rounded-lg border border-line text-ink-dim transition-colors hover:bg-elevated hover:text-ink sm:size-10"
         aria-label="Switch between light and dark theme"
       >
         <svg
@@ -67,7 +67,7 @@ import { SITE, NAV, LINKS } from "../data/site";
         href={LINKS.source}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden size-9 place-items-center rounded-lg border border-line text-ink-dim transition-colors hover:bg-elevated hover:text-ink sm:grid"
+        class="hidden size-10 place-items-center rounded-lg border border-line text-ink-dim transition-colors hover:bg-elevated hover:text-ink sm:grid"
         aria-label="View source on GitHub"
       >
         <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -81,7 +81,7 @@ import { SITE, NAV, LINKS } from "../data/site";
         href={LINKS.download}
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden rounded-lg brand-fill px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:block"
+        class="flex h-11 items-center rounded-lg brand-fill px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 sm:h-10"
       >
         Download
       </a>

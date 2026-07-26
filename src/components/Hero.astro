@@ -1,5 +1,5 @@
 ---
-import ChainVisual from "./ChainVisual.astro";
+import DemoVideo from "./DemoVideo.astro";
 import { LINKS, SITE } from "../data/site";
 
 const badges = [
@@ -19,8 +19,10 @@ const badges = [
   >
   </div>
 
-  <div class="section-shell grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-    <div>
+  {/* `min-w-0` on both columns: grid items default to min-width:auto, which lets
+      the chain panel's nowrap timestamps push the track wider than the viewport. */}
+  <div class="section-shell grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:gap-16">
+    <div class="min-w-0">
       <p
         class="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-dim"
       >
@@ -28,8 +30,10 @@ const badges = [
         A command palette for future-you
       </p>
 
-      <h1 class="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-        Capture a reminder<br class="hidden sm:block" />
+      <h1
+        class="text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-5xl xl:text-[3.5rem]"
+      >
+        Capture a reminder{" "}
         <span class="brand-text">without leaving your work.</span>
       </h1>
 
@@ -79,11 +83,8 @@ const badges = [
       </ul>
     </div>
 
-    <div class="lg:pl-4">
-      <ChainVisual />
-      <p class="mt-4 text-center text-xs text-ink-mute">
-        One phrase becomes a chain: prep, the reminder itself, and the follow-up.
-      </p>
+    <div class="min-w-0">
+      <DemoVideo />
     </div>
   </div>
 </section>

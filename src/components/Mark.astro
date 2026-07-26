@@ -7,6 +7,8 @@
  * Gradient hexes are sampled from the source logo: #5F1FFA -> #B932A0 -> #F55D20.
  */
 interface Props {
+  /** Nominal px size at the 16px root; emitted as rem so it scales with the
+      page's global font-size steps rather than staying pinned. */
   size?: number;
   class?: string;
   /** Unique suffix for the gradient id — required when several marks share a page. */
@@ -22,11 +24,12 @@ const {
 } = Astro.props;
 
 const gradientId = `linodea-grad-${id}`;
+const rem = `${size / 16}rem`;
 ---
 
 <svg
-  width={size}
-  height={size}
+  width={rem}
+  height={rem}
   viewBox="0 0 100 100"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"

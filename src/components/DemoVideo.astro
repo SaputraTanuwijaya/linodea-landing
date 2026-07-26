@@ -1,0 +1,116 @@
+---
+/**
+ * Hero visual slot — currently a placeholder for the product demo recording.
+ *
+ * Built to be swapped, not rebuilt: drop a <video> (or a poster image) inside
+ * the 16:9 frame and delete the placeholder contents. The frame, gradient ring
+ * and caption stay, so the layout does not shift when the real clip lands.
+ *
+ * It deliberately reads as "coming soon" rather than "broken image": a framed
+ * surface, a real play affordance, and a faux capture bar hinting at what the
+ * clip will show.
+ */
+import { SITE } from "../data/site";
+---
+
+<figure class="w-full">
+  <div class="brand-ring rounded-2xl p-1 shadow-2xl shadow-black/25">
+    <div
+      class="relative aspect-video w-full overflow-hidden rounded-xl bg-surface"
+    >
+      <!-- ambient wash so the empty frame still feels designed -->
+      <div
+        class="pointer-events-none absolute inset-0 opacity-25"
+        style="background: radial-gradient(120% 90% at 15% 0%, var(--brand-1), transparent 55%), radial-gradient(120% 90% at 100% 100%, var(--brand-3), transparent 55%);"
+        aria-hidden="true"
+      >
+      </div>
+
+      <div class="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+        <span
+          class="demo-pulse grid size-16 place-items-center rounded-full brand-fill shadow-lg shadow-black/30"
+        >
+          <svg
+            class="ml-0.5 size-7 text-white"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"></path>
+          </svg>
+        </span>
+
+        <div>
+          <p class="text-base font-medium text-ink">See Linodea in action</p>
+          <p class="mt-1 text-sm text-ink-dim">Demo video coming soon</p>
+        </div>
+
+        <!-- faux capture bar: a hint of what the clip will show -->
+        <div
+          class="mt-2 flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-canvas/80 px-4 py-3 text-left"
+          aria-hidden="true"
+        >
+          <kbd
+            class="hidden shrink-0 rounded-md border border-line bg-elevated px-2 py-1 text-[0.65rem] font-medium text-ink-dim sm:block"
+          >
+            {SITE.shortcut}
+          </kbd>
+          <span class="truncate text-sm text-ink-mute">
+            besok jam 7 pagi kirim laporan<span class="demo-caret">|</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="mt-4 text-center text-sm text-ink-mute">
+    Press the shortcut anywhere, type a reminder, press Enter.
+  </figcaption>
+</figure>
+
+<style>
+  .demo-pulse {
+    position: relative;
+  }
+
+  /* Expanding ring — reads as "playable" without autoplaying anything. */
+  .demo-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 2px solid var(--brand-2);
+    animation: demo-ring 2.4s ease-out infinite;
+  }
+
+  @keyframes demo-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  .demo-caret {
+    margin-left: 1px;
+    color: var(--lin-accent);
+    animation: demo-blink 1.1s step-end infinite;
+  }
+
+  @keyframes demo-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

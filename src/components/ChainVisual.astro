@@ -1,145 +1,245 @@
 ---
 /**
- * The chain motif — Linodea's actual differentiator ("Linear + Nodes").
+ * A faithful static recreation of the app's chain view.
  *
- * Illustrates the documented example from the app's product-identity notes:
- * one captured phrase becomes a prep node, the main reminder, and a follow-up.
- * Nodes light up in sequence; the whole animation is disabled under
- * prefers-reduced-motion by the global stylesheet.
+ * Ported from `apps/desktop/src/pages/chain/ChainPage.tsx` — same layout
+ * constants (ROW_H / BASE_X / INDENT), same `elbow()` path math, same
+ * flattening rule (children earlier than their parent render ABOVE it as
+ * preps, later ones BELOW as follow-ups), and the same category colors.
+ * Keeping the algorithm rather than hand-drawing the result means this stays
+ * accurate: it is the product's own geometry, driven by sample data.
  *
- * This is a designed illustration of the chain concept, not a screenshot —
- * it is replaced by the real chain-view recording once that exists.
+ * Sample data only — no live parser, no app code imported.
  */
 
-const nodes = [
+// --- geometry (verbatim from ChainPage.tsx) -------------------------------
+const ROW_H = 40;
+const BASE_X = 12;
+const INDENT = 26;
+
+const laneX = (depth: number) => BASE_X + depth * INDENT;
+const rowY = (index: number) => index * ROW_H + ROW_H / 2;
+
+/** From the parent's lane, run vertically toward the child's row (down for a
+ * follow-up, up for a prep) then round into the child's lane. */
+function elbow(parentX: number, parentY: number, childX: number, childY: number): string {
+  const approach = childY >= parentY ? childY - 10 : childY + 10;
+  return `M ${parentX} ${parentY} L ${parentX} ${approach} Q ${parentX} ${childY} ${parentX + 10} ${childY} L ${childX - 8} ${childY}`;
+}
+
+// --- sample data ----------------------------------------------------------
+interface DemoNode {
+  title: string;
+  /** ISO, used for ordering exactly as the app orders by effective time. */
+  at: string;
+  /** Pre-formatted for display, matching the app's `formatDateTime`. */
+  display: string;
+  /** Year dropped — shown on narrow screens so titles keep their room. */
+  displayShort: string;
+  done?: boolean;
+  children?: DemoNode[];
+}
+
+interface Section {
+  label: string;
+  color: string;
+  roots: DemoNode[];
+}
+
+const sections: Section[] = [
   {
-    label: "Prep",
-    when: "T-30 min",
-    title: "Open grading rubric",
-    meta: "laptop · charger · KTM",
+    label: "Personal",
+    color: "var(--lin-cat-personal)",
+    roots: [
+      {
+        title: "flight to Jakarta",
+        at: "2026-07-27T09:00",
+        display: "Jul 27, 2026, 9:00 AM",
+            displayShort: "Jul 27, 9:00 AM",
+        children: [
+          {
+            title: "print boarding pass",
+            at: "2026-07-27T07:30",
+            display: "Jul 27, 2026, 7:30 AM",
+            displayShort: "Jul 27, 7:30 AM",
+          },
+          {
+            title: "check in to hotel",
+            at: "2026-07-27T11:30",
+            display: "Jul 27, 2026, 11:30 AM",
+            displayShort: "Jul 27, 11:30 AM",
+            children: [
+              {
+                title: "confirm meeting address",
+                at: "2026-07-27T12:00",
+                display: "Jul 27, 2026, 12:00 PM",
+            displayShort: "Jul 27, 12:00 PM",
+              },
+            ],
+          },
+        ],
+      },
+    ],
   },
   {
-    label: "Main",
-    when: "Tomorrow 08:00",
-    title: "Lab session",
-    meta: null,
-    primary: true,
-  },
-  {
-    label: "Follow-up",
-    when: "T+2 hrs",
-    title: "Submit attendance",
-    meta: null,
+    label: "Uncategorized",
+    color: "var(--lin-cat-uncategorized)",
+    roots: [
+      {
+        title: "bayar listrik",
+        at: "2026-07-26T08:00",
+        display: "Jul 26, 2026, 8:00 AM",
+            displayShort: "Jul 26, 8:00 AM",
+        done: true,
+      },
+      {
+        title: "meeting bareng tim",
+        at: "2026-07-28T15:00",
+        display: "Jul 28, 2026, 3:00 PM",
+            displayShort: "Jul 28, 3:00 PM",
+      },
+    ],
   },
 ];
+
+// --- flatten (same two-pass rule as the app) ------------------------------
+interface FlatRow {
+  node: DemoNode;
+  depth: number;
+  parentIndex: number | null;
+}
+
+function flatten(roots: DemoNode[]): FlatRow[] {
+  const ordered: Array<{ node: DemoNode; depth: number; parentKey: string | null }> = [];
+  const keyOf = (n: DemoNode) => `${n.title}@${n.at}`;
+
+  const walk = (node: DemoNode, depth: number, parentKey: string | null) => {
+    const kids = [...(node.children ?? [])].sort((a, b) => a.at.localeCompare(b.at));
+    kids
+      .filter((c) => c.at.localeCompare(node.at) < 0)
+      .forEach((c) => walk(c, depth + 1, keyOf(node)));
+    ordered.push({ node, depth, parentKey });
+    kids
+      .filter((c) => c.at.localeCompare(node.at) >= 0)
+      .forEach((c) => walk(c, depth + 1, keyOf(node)));
+  };
+
+  [...roots].sort((a, b) => a.at.localeCompare(b.at)).forEach((r) => walk(r, 0, null));
+
+  const indexByKey = new Map<string, number>();
+  ordered.forEach((row, i) => indexByKey.set(keyOf(row.node), i));
+  return ordered.map((row) => ({
+    node: row.node,
+    depth: row.depth,
+    parentIndex: row.parentKey !== null ? (indexByKey.get(row.parentKey) ?? null) : null,
+  }));
+}
+
+const rendered = sections.map((section) => {
+  const rows = flatten(section.roots);
+  const height = rows.length * ROW_H;
+
+  const rootIndexes = rows
+    .map((row, i) => (row.parentIndex === null ? i : -1))
+    .filter((i) => i >= 0);
+
+  const trunk =
+    rootIndexes.length > 1
+      ? `M ${laneX(0)} ${rowY(rootIndexes[0])} L ${laneX(0)} ${rowY(rootIndexes[rootIndexes.length - 1])}`
+      : null;
+
+  const hooks = rows
+    .map((row, i) =>
+      row.parentIndex === null
+        ? null
+        : elbow(laneX(row.depth - 1), rowY(row.parentIndex), laneX(row.depth), rowY(i)),
+    )
+    .filter((p): p is string => p !== null);
+
+  const maxDepth = rows.reduce((m, r) => Math.max(m, r.depth), 0);
+  return { ...section, rows, height, trunk, hooks, gutterWidth: laneX(maxDepth) + 24 };
+});
+
+const doneCount = sections
+  .flatMap((s) => s.roots)
+  .reduce(function count(acc: number, n: DemoNode): number {
+    return (n.done ? 1 : 0) + (n.children ?? []).reduce(count, acc);
+  }, 0);
 ---
 
 <div
-  class="brand-ring w-full rounded-2xl p-1 shadow-2xl shadow-black/20"
+  class="w-full rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20"
   role="img"
-  aria-label="A Linodea reminder chain: a prep reminder 30 minutes before, the main reminder tomorrow at 8am for a lab session, and a follow-up two hours after."
+  aria-label="Linodea's chain view: a Personal chain where 'print boarding pass' is a prep step above 'flight to Jakarta', followed by 'check in to hotel' and a nested 'confirm meeting address'; plus two uncategorized reminders, one completed."
 >
-  <div class="rounded-xl bg-surface p-5 sm:p-6">
-    <!-- card header -->
-    <div class="mb-5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 text-xs font-medium text-ink-mute">
-        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="6" cy="6" r="3"></circle>
-          <circle cx="18" cy="18" r="3"></circle>
-          <path d="M6 9v4a2 2 0 0 0 2 2h7" stroke-linecap="round"></path>
-        </svg>
-        <span>Chain view</span>
-      </div>
-      <span
-        class="rounded-full px-2 py-0.5 text-[11px] font-medium"
-        style="background: rgb(96 165 250 / 0.15); color: rgb(96 165 250);"
-      >
-        University
-      </span>
-    </div>
+  <header class="mb-2 flex items-center justify-between px-1">
+    <p class="text-xs font-semibold uppercase tracking-wider text-ink-dim">Chains</p>
+    {
+      doneCount > 0 && (
+        <span class="rounded-md px-2 py-0.5 text-xs text-ink-mute">
+          Clear completed ({doneCount})
+        </span>
+      )
+    }
+  </header>
 
-    <ol class="relative space-y-1">
-      {
-        nodes.map((node, i) => (
-          <li class="chain-node relative flex gap-4 pb-5 last:pb-0" style={`--i: ${i}`}>
-            {/* connector rail */}
-            {i < nodes.length - 1 && (
-              <span
-                class="chain-rail absolute left-[11px] top-6 w-0.5 rounded-full"
-                style="height: calc(100% - 1rem); background: linear-gradient(180deg, var(--brand-1), var(--brand-2), var(--brand-3));"
-                aria-hidden="true"
-              />
-            )}
+  <div class="space-y-3">
+    {
+      rendered.map((section) => (
+        <div>
+          <p
+            class="mb-1 px-1 text-xs font-semibold uppercase tracking-wider"
+            style={`color: ${section.color}`}
+          >
+            {section.label}
+          </p>
 
-            {/* node dot */}
-            <span
-              class="chain-dot relative z-10 mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 bg-surface"
-              style="border-color: var(--brand-2);"
+          <div class="relative" style={`height: ${section.height}px`}>
+            <svg
+              class="absolute left-0 top-0 overflow-visible"
+              height={section.height}
+              width={section.gutterWidth}
+              style="z-index: 0; pointer-events: none;"
               aria-hidden="true"
             >
-              <span class="size-2 rounded-full brand-fill"></span>
-            </span>
-
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-mute">
-                  {node.label}
-                </span>
-                <span class="text-xs text-ink-dim">{node.when}</span>
-              </div>
-              <p
-                class={`mt-0.5 truncate ${node.primary ? "text-base font-semibold text-ink" : "text-sm text-ink-dim"}`}
+              <g
+                fill="none"
+                stroke={section.color}
+                stroke-linecap="round"
+                stroke-width="2"
               >
-                {node.title}
-              </p>
-              {node.meta && (
-                <p class="mt-1 truncate text-xs text-ink-mute">{node.meta}</p>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+                {section.trunk && <path d={section.trunk} />}
+                {section.hooks.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+            </svg>
+
+            {section.rows.map((row) => (
+              <div
+                class="relative flex items-center"
+                style={`height: ${ROW_H}px; z-index: 1; padding-left: ${row.depth * INDENT}px;`}
+              >
+                <span
+                  class="flex-none rounded-full"
+                  style={`width: 12px; height: 12px; margin-left: 6px; background: ${section.color}; box-shadow: 0 0 0 3px var(--lin-surface);`}
+                />
+                <span
+                  class={`ml-2.5 min-w-0 flex-1 truncate text-sm ${
+                    row.node.done ? "text-ink-mute line-through" : "text-ink"
+                  }`}
+                >
+                  {row.node.title}
+                </span>
+                <span class="ml-3 flex-none whitespace-nowrap text-xs text-ink-dim">
+                  <span class="hidden sm:inline">{row.node.display}</span>
+                  <span class="sm:hidden">{row.node.displayShort}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))
+    }
   </div>
 </div>
-
-<style>
-  .chain-node {
-    animation: node-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(var(--i) * 0.18s + 0.2s);
-  }
-
-  .chain-dot {
-    animation: dot-pulse 0.6s ease-out backwards;
-    animation-delay: calc(var(--i) * 0.18s + 0.3s);
-  }
-
-  .chain-rail {
-    transform-origin: top;
-    animation: rail-draw 0.4s ease-out backwards;
-    animation-delay: calc(var(--i) * 0.18s + 0.45s);
-  }
-
-  @keyframes node-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
-
-  @keyframes dot-pulse {
-    from {
-      transform: scale(0.4);
-      opacity: 0;
-    }
-    60% {
-      transform: scale(1.15);
-    }
-  }
-
-  @keyframes rail-draw {
-    from {
-      transform: scaleY(0);
-    }
-  }
-</style>

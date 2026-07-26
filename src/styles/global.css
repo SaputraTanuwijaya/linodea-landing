@@ -34,6 +34,16 @@
   --lin-warning: rgb(251 191 36);
   --lin-success: rgb(74 222 128);
 
+  /* Category colors — copied from the app's App.css so the chain view on this
+     page renders in exactly the hues a user sees in the product. */
+  --lin-cat-university: rgb(96 165 250);
+  --lin-cat-investing: rgb(74 222 128);
+  --lin-cat-personal: rgb(192 132 252);
+  --lin-cat-tutoring: rgb(251 191 36);
+  --lin-cat-urgent: rgb(248 113 113);
+  --lin-cat-waiting: rgb(148 163 184);
+  --lin-cat-uncategorized: rgb(113 113 122);
+
   color-scheme: dark;
 }
 
@@ -53,6 +63,15 @@
 
   --lin-warning: rgb(180 83 9);
   --lin-success: rgb(22 163 74);
+
+  /* Darker shades for contrast on the light surface — again matching the app. */
+  --lin-cat-university: rgb(37 99 235);
+  --lin-cat-investing: rgb(22 163 74);
+  --lin-cat-personal: rgb(147 51 234);
+  --lin-cat-tutoring: rgb(217 119 6);
+  --lin-cat-urgent: rgb(220 38 38);
+  --lin-cat-waiting: rgb(100 116 139);
+  --lin-cat-uncategorized: rgb(113 113 122);
 
   color-scheme: light;
 }
@@ -92,11 +111,40 @@
 }
 
 @layer base {
+  /* Global scale.
+
+     Tailwind's type and spacing scales are rem-based, so moving the root
+     font-size scales the whole page proportionally — type, padding, gaps,
+     icons and radii together — instead of drifting out of proportion the way
+     hand-editing individual classes does.
+
+     Phone and tablet stay at the 16px browser default (already correctly
+     sized); large screens step up to +30%, where the layout otherwise reads
+     too small on a big monitor. */
   html {
+    font-size: 100%;
     scroll-behavior: smooth;
     /* Sticky header offset for in-page anchor links. */
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 112.5%; /* 18px */
+    }
+  }
+
+  @media (min-width: 1440px) {
+    html {
+      font-size: 125%; /* 20px */
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 130%; /* 20.8px — the full +30% */
+    }
   }
 
   body {
@@ -165,16 +213,32 @@
       var(--brand-gradient) border-box;
   }
 
+  /* Wide by design: the hero and feature grids are two- and three-column
+     layouts that read better filling the viewport. Long-form prose inside
+     them is constrained separately (max-w-xl etc.) so line length stays
+     readable even as the shell grows. */
   .section-shell {
     width: 100%;
-    max-width: 72rem;
+    max-width: 96rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
 
   @media (min-width: 768px) {
     .section-shell {
-      padding-inline: 2rem;
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .section-shell {
+      padding-inline: 4rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .section-shell {
+      padding-inline: 5rem;
     }
   }
 }
