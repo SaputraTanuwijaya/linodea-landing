@@ -1,0 +1,60 @@
+---
+/**
+ * The Linodea symbol: three nodes linked along an L-path — "Linear + Nodes".
+ * Rebuilt as inline SVG (rather than shipping the PNG) so it stays crisp at
+ * every size, carries the real brand gradient, and costs no extra request.
+ *
+ * Gradient hexes are sampled from the source logo: #5F1FFA -> #B932A0 -> #F55D20.
+ */
+interface Props {
+  size?: number;
+  class?: string;
+  /** Unique suffix for the gradient id — required when several marks share a page. */
+  id?: string;
+  title?: string;
+}
+
+const {
+  size = 32,
+  class: className = "",
+  id = "mark",
+  title,
+} = Astro.props;
+
+const gradientId = `linodea-grad-${id}`;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class={className}
+  role={title ? "img" : "presentation"}
+  aria-hidden={title ? undefined : "true"}
+>
+  {title && <title>{title}</title>}
+  <defs>
+    <linearGradient id={gradientId} x1="10" y1="14" x2="90" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5F1FFA" />
+      <stop offset="52%" stop-color="#B932A0" />
+      <stop offset="100%" stop-color="#F55D20" />
+    </linearGradient>
+  </defs>
+
+  <g
+    stroke={`url(#${gradientId})`}
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <!-- connector: node 1 -> node 2 (down, elbow, right) -->
+    <path d="M22 38 V44 a6 6 0 0 0 6 6 h11" />
+    <!-- connector: node 2 -> node 3 (down, elbow, right) -->
+    <path d="M50 62 V68 a6 6 0 0 0 6 6 h11" />
+    <circle cx="22" cy="26" r="11" />
+    <circle cx="50" cy="50" r="11" />
+    <circle cx="78" cy="74" r="11" />
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+---
+import ChainVisual from "./ChainVisual.astro";
+import { LINKS, SITE } from "../data/site";
+
+const badges = [
+  "Free",
+  "Windows",
+  "Local-first — no account",
+  "Open source",
+];
+---
+
+<section id="top" class="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+  <!-- ambient brand glow -->
+  <div
+    class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[32rem] w-[64rem] -translate-x-1/2 opacity-[0.18] blur-3xl"
+    style="background: radial-gradient(50% 50% at 50% 50%, var(--brand-1), transparent 70%);"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="section-shell grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div>
+      <p
+        class="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-dim"
+      >
+        <span class="size-1.5 rounded-full brand-fill"></span>
+        A command palette for future-you
+      </p>
+
+      <h1 class="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+        Capture a reminder<br class="hidden sm:block" />
+        <span class="brand-text">without leaving your work.</span>
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-dim">
+        Linodea is a local-first, keyboard-first desktop reminder app. Press a
+        shortcut, type it in <strong class="font-semibold text-ink">English or Indonesian</strong>,
+        hit Enter — and you're back to work. Nothing leaves your device.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href={LINKS.download}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group inline-flex items-center gap-2 rounded-xl brand-fill px-6 py-3.5 font-medium text-white shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5"
+        >
+          <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4"></path>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+          Download for Windows
+        </a>
+
+        <a
+          href="#demo"
+          class="inline-flex items-center gap-2 rounded-xl border border-line px-6 py-3.5 font-medium text-ink transition-colors hover:bg-elevated"
+        >
+          See it in action
+        </a>
+      </div>
+
+      <p class="mt-4 text-sm text-ink-mute">
+        Free forever · v{SITE.version} beta · Donations optional
+      </p>
+
+      <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+        {
+          badges.map((badge) => (
+            <li class="flex items-center gap-1.5 text-sm text-ink-dim">
+              <svg class="size-4 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m20 6-11 11-5-5"></path>
+              </svg>
+              {badge}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lg:pl-4">
+      <ChainVisual />
+      <p class="mt-4 text-center text-xs text-ink-mute">
+        One phrase becomes a chain: prep, the reminder itself, and the follow-up.
+      </p>
+    </div>
+  </div>
+</section>
