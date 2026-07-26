@@ -1,9 +1,16 @@
 ---
 import DemoVideo from "./DemoVideo.astro";
-import { LINKS, SITE } from "../data/site";
+import { LINKS } from "../data/site";
+import { getRelease } from "../data/release";
 
+// Resolved at build time — version string and installer link stay in step
+// with whatever is actually published on GitHub.
+const release = await getRelease();
+
+// No "free forever" claim: the app is donation-funded now, and optional paid
+// cosmetics may follow. These four stay accurate either way.
 const badges = [
-  "Free",
+  "No subscription",
   "Windows",
   "Local-first, no account",
   "Open source",
@@ -47,8 +54,7 @@ const badges = [
 
       <div class="reveal mt-8 flex flex-wrap items-center gap-3" style="--reveal-delay: 180ms">
         <a
-          href={LINKS.download}
-          target="_blank"
+          href={release.installerUrl}
           rel="noopener noreferrer"
           class="group inline-flex items-center gap-2 rounded-xl brand-fill px-6 py-3.5 font-medium text-white shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5"
         >
@@ -68,7 +74,18 @@ const badges = [
       </div>
 
       <p class="reveal mt-4 text-sm text-ink-mute" style="--reveal-delay: 220ms">
-        Free forever · v{SITE.version} beta · Donations optional
+        v{release.version} beta · Donation-funded · Windows 10 and 11{
+          release.sizeMb && ` · ${release.sizeMb}`
+        }
+        <br />
+        <a
+          href={LINKS.releases}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline decoration-line underline-offset-4 transition-colors hover:text-ink-dim"
+        >
+          All releases and changelog
+        </a>
       </p>
 
       <ul class="reveal mt-8 flex flex-wrap gap-x-5 gap-y-2" style="--reveal-delay: 260ms">

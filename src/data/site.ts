@@ -10,8 +10,13 @@ export const SITE = {
   name: "Linodea",
   /** Used in <title>, OG tags and the footer. */
   tagline: "Capture a reminder without leaving your work.",
+  /**
+   * Deliberately avoids "free" / "free forever" as a promise: the app is
+   * donation-funded today, and optional paid cosmetics (themes) may follow.
+   * "No subscription" and "no account" stay true either way.
+   */
   description:
-    "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Free, open source, no account.",
+    "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Open source, no account, no subscription.",
   /** Matches apps/desktop/src-tauri/tauri.conf.json at the time of writing. */
   version: "0.1.3",
   author: "Saputra Tanuwijaya",

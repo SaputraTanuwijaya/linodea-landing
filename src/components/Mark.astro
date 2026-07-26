@@ -1,10 +1,22 @@
 ---
 /**
  * The Linodea symbol: three nodes linked along an L-path — "Linear + Nodes".
- * Rebuilt as inline SVG (rather than shipping the PNG) so it stays crisp at
- * every size, carries the real brand gradient, and costs no extra request.
  *
- * Gradient hexes are sampled from the source logo: #5F1FFA -> #B932A0 -> #F55D20.
+ * Geometry is TRACED FROM THE REAL ARTWORK (`public/brand/logo.png`), not
+ * approximated. Every number below was measured off that file by scanning
+ * pixel runs, so this renders the actual mark rather than a lookalike:
+ *
+ *   node centres   (387, 397) (648, 597) (878, 795)
+ *   midline radius 60      stroke 17     (ratio 0.28)
+ *   elbow radius   65
+ *   connectors start ~15px clear of the node they leave and stop ~14px short
+ *   of the one they enter — the mark has visible gaps, it is not continuous.
+ *
+ * Coordinates are kept in the source artwork's own pixel space so they can be
+ * re-checked against the PNG directly; the viewBox crops to the artwork.
+ *
+ * Drawn as SVG rather than shipping the PNG so it stays crisp at any size,
+ * carries the gradient, costs no request, and can animate.
  */
 interface Props {
   /** Nominal px size at the 16px root; emitted as rem so it scales with the
@@ -14,8 +26,16 @@ interface Props {
   /** Unique suffix for the gradient id — required when several marks share a page. */
   id?: string;
   title?: string;
-  /** Draw the chain stroke-by-stroke on load — the brand moment. */
+  /** Draw the chain stroke-by-stroke on load, then loop a traversal pulse. */
   animated?: boolean;
+  /**
+   * Stroke weight in artwork units. 17 is the artwork's true value; the app's
+   * own notes record that the mark "reads faint at small sizes", which is a
+   * property of the real logo, not a flaw here. Small UI placements therefore
+   * pass a heavier value as an optical correction — standard practice for a
+   * logo reproduced below its intended size.
+   */
+  strokeWidth?: number;
 }
 
 const {
@@ -24,16 +44,24 @@ const {
   id = "mark",
   title,
   animated = false,
+  strokeWidth = 17,
 } = Astro.props;
 
 const gradientId = `linodea-grad-${id}`;
 const rem = `${size / 16}rem`;
+
+// Traced from logo.png — see the note above.
+const CONNECTOR_1 = "M387 489 V532 a65 65 0 0 0 65 65 H558";
+const CONNECTOR_2 = "M648 681 V730 a65 65 0 0 0 65 65 H789";
+/** Head-to-tail route through every node centre, for the traversal pulse. */
+const TRAVERSAL =
+  "M387 397 V532 a65 65 0 0 0 65 65 H648 V730 a65 65 0 0 0 65 65 H878";
 ---
 
 <svg
   width={rem}
   height={rem}
-  viewBox="0 0 100 100"
+  viewBox="318 282 628 628"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
   class={className}
@@ -42,7 +70,14 @@ const rem = `${size / 16}rem`;
 >
   {title && <title>{title}</title>}
   <defs>
-    <linearGradient id={gradientId} x1="10" y1="14" x2="90" y2="86" gradientUnits="userSpaceOnUse">
+    <linearGradient
+      id={gradientId}
+      x1="318"
+      y1="328"
+      x2="946"
+      y2="863"
+      gradientUnits="userSpaceOnUse"
+    >
       <stop offset="0%" stop-color="#5F1FFA" />
       <stop offset="52%" stop-color="#B932A0" />
       <stop offset="100%" stop-color="#F55D20" />
@@ -52,7 +87,7 @@ const rem = `${size / 16}rem`;
   <g
     class={animated ? "mark-draw" : undefined}
     stroke={`url(#${gradientId})`}
-    stroke-width="6"
+    stroke-width={strokeWidth}
     stroke-linecap="round"
     stroke-linejoin="round"
   >
@@ -64,12 +99,31 @@ const rem = `${size / 16}rem`;
       Drawn in chain order — node, link, node, link, node — so it reads as the
       chain assembling itself rather than parts fading in.
     */}
-    <circle cx="22" cy="26" r="11" pathLength="1" style="--step: 0" />
-    <path d="M22 38 V44 a6 6 0 0 0 6 6 h11" pathLength="1" style="--step: 1" />
-    <circle cx="50" cy="50" r="11" pathLength="1" style="--step: 2" />
-    <path d="M50 62 V68 a6 6 0 0 0 6 6 h11" pathLength="1" style="--step: 3" />
-    <circle cx="78" cy="74" r="11" pathLength="1" style="--step: 4" />
+    <circle cx="387" cy="397" r="60" pathLength="1" style="--step: 0" />
+    <path d={CONNECTOR_1} pathLength="1" style="--step: 1" />
+    <circle cx="648" cy="597" r="60" pathLength="1" style="--step: 2" />
+    <path d={CONNECTOR_2} pathLength="1" style="--step: 3" />
+    <circle cx="878" cy="795" r="60" pathLength="1" style="--step: 4" />
   </g>
+
+  {/*
+    Linked-list traversal — the mark is literally a linked list, so a single
+    short dash is walked head to tail through every node centre and elbow.
+  */}
+  {
+    animated && (
+      <path
+        class="mark-traverse"
+        d={TRAVERSAL}
+        pathLength="1"
+        fill="none"
+        stroke={`url(#${gradientId})`}
+        stroke-width={strokeWidth}
+        stroke-linecap="round"
+        aria-hidden="true"
+      />
+    )
+  }
 </svg>
 
 <style>
@@ -88,9 +142,45 @@ const rem = `${size / 16}rem`;
     }
   }
 
+  /* One short dash on a path normalised to length 1, walked from head to tail.
+     Timing is derived from the shared duration token so it stays part of the
+     same motion system; it begins only after the chain has finished drawing. */
+  .mark-traverse {
+    stroke-dasharray: 0.14 0.86;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    filter: drop-shadow(0 0 2px var(--brand-2));
+    animation: mark-traverse calc(var(--anim-duration) * 5) linear
+      calc(var(--anim-duration) * 1.6) infinite;
+  }
+
+  @keyframes mark-traverse {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    /* Idles dark for the tail of each cycle so the header does not
+       pulse relentlessly in the corner of the eye. */
+    82%,
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mark-draw > * {
       stroke-dashoffset: 0;
+      animation: none;
+    }
+
+    .mark-traverse {
       animation: none;
     }
   }
