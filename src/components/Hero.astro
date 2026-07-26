@@ -5,7 +5,7 @@ import { LINKS, SITE } from "../data/site";
 const badges = [
   "Free",
   "Windows",
-  "Local-first — no account",
+  "Local-first, no account",
   "Open source",
 ];
 ---
@@ -24,26 +24,28 @@ const badges = [
   <div class="section-shell grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:gap-16">
     <div class="min-w-0">
       <p
-        class="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-dim"
+        class="reveal mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink-dim"
+        style="--reveal-delay: 0ms"
       >
         <span class="size-1.5 rounded-full brand-fill"></span>
         A command palette for future-you
       </p>
 
       <h1
-        class="text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-5xl xl:text-[3.5rem]"
+        class="reveal text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-5xl xl:text-[3.5rem]"
+        style="--reveal-delay: 60ms"
       >
         Capture a reminder{" "}
         <span class="brand-text">without leaving your work.</span>
       </h1>
 
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-dim">
+      <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-ink-dim" style="--reveal-delay: 120ms">
         Linodea is a local-first, keyboard-first desktop reminder app. Press a
         shortcut, type it in <strong class="font-semibold text-ink">English or Indonesian</strong>,
         hit Enter — and you're back to work. Nothing leaves your device.
       </p>
 
-      <div class="mt-8 flex flex-wrap items-center gap-3">
+      <div class="reveal mt-8 flex flex-wrap items-center gap-3" style="--reveal-delay: 180ms">
         <a
           href={LINKS.download}
           target="_blank"
@@ -65,11 +67,11 @@ const badges = [
         </a>
       </div>
 
-      <p class="mt-4 text-sm text-ink-mute">
+      <p class="reveal mt-4 text-sm text-ink-mute" style="--reveal-delay: 220ms">
         Free forever · v{SITE.version} beta · Donations optional
       </p>
 
-      <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+      <ul class="reveal mt-8 flex flex-wrap gap-x-5 gap-y-2" style="--reveal-delay: 260ms">
         {
           badges.map((badge) => (
             <li class="flex items-center gap-1.5 text-sm text-ink-dim">
@@ -83,7 +85,7 @@ const badges = [
       </ul>
     </div>
 
-    <div class="min-w-0">
+    <div class="reveal min-w-0" style="--reveal-delay: 240ms">
       <DemoVideo />
     </div>
   </div>

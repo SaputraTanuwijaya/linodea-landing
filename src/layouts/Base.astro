@@ -52,6 +52,9 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
     */}
     <script is:inline>
       (function () {
+        // Marks JS as available so the reveal system may hide content before
+        // animating it in. Without this class nothing is ever hidden.
+        document.documentElement.classList.add("js");
         try {
           var stored = localStorage.getItem("linodea.theme.v1");
           var theme =
@@ -76,5 +79,53 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
       Skip to content
     </a>
     <slot />
+
+    <script>
+      /**
+       * Reveal elements as they scroll into view.
+       *
+       * Each element animates once, then stops being observed — re-animating
+       * on every pass is distracting when scrolling back up. Anything already
+       * on screen at load (the hero) fires immediately, so above-the-fold
+       * content is never gated behind a scroll.
+       */
+      const revealables = document.querySelectorAll<HTMLElement>(".reveal");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const show = (el: Element) => el.classList.add("is-visible");
+
+      if (reduced || !("IntersectionObserver" in window)) {
+        revealables.forEach(show);
+      } else {
+        // Pass 1 — synchronous. Anything already on screen is revealed straight
+        // away, without waiting for an observer callback. Above-the-fold content
+        // therefore never depends on the observer firing at all.
+        revealables.forEach((el) => {
+          const box = el.getBoundingClientRect();
+          if (box.top < window.innerHeight && box.bottom > 0) show(el);
+        });
+
+        // Pass 2 — observe whatever is still below the fold.
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              show(entry.target);
+              observer.unobserve(entry.target);
+            });
+          },
+          // Trigger slightly before the element is fully on screen so the
+          // motion finishes about when it reaches a comfortable reading spot.
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+        );
+        revealables.forEach((el) => {
+          if (!el.classList.contains("is-visible")) observer.observe(el);
+        });
+
+        // Failsafe. If the observer never delivers — a backgrounded tab on
+        // load, an odd embedded webview — content must not stay invisible.
+        // Missing an animation is acceptable; a blank page is not.
+        window.setTimeout(() => revealables.forEach(show), 3000);
+      }
+    </script>
   </body>
 </html>

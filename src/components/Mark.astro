@@ -14,6 +14,8 @@ interface Props {
   /** Unique suffix for the gradient id — required when several marks share a page. */
   id?: string;
   title?: string;
+  /** Draw the chain stroke-by-stroke on load — the brand moment. */
+  animated?: boolean;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   class: className = "",
   id = "mark",
   title,
+  animated = false,
 } = Astro.props;
 
 const gradientId = `linodea-grad-${id}`;
@@ -47,17 +50,48 @@ const rem = `${size / 16}rem`;
   </defs>
 
   <g
+    class={animated ? "mark-draw" : undefined}
     stroke={`url(#${gradientId})`}
     stroke-width="6"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
-    <!-- connector: node 1 -> node 2 (down, elbow, right) -->
-    <path d="M22 38 V44 a6 6 0 0 0 6 6 h11" />
-    <!-- connector: node 2 -> node 3 (down, elbow, right) -->
-    <path d="M50 62 V68 a6 6 0 0 0 6 6 h11" />
-    <circle cx="22" cy="26" r="11" />
-    <circle cx="50" cy="50" r="11" />
-    <circle cx="78" cy="74" r="11" />
+    {/*
+      `pathLength="1"` normalises every shape to a length of 1, so one
+      dash-offset animation draws circles and paths at the same rate without
+      measuring each geometry.
+
+      Drawn in chain order — node, link, node, link, node — so it reads as the
+      chain assembling itself rather than parts fading in.
+    */}
+    <circle cx="22" cy="26" r="11" pathLength="1" style="--step: 0" />
+    <path d="M22 38 V44 a6 6 0 0 0 6 6 h11" pathLength="1" style="--step: 1" />
+    <circle cx="50" cy="50" r="11" pathLength="1" style="--step: 2" />
+    <path d="M50 62 V68 a6 6 0 0 0 6 6 h11" pathLength="1" style="--step: 3" />
+    <circle cx="78" cy="74" r="11" pathLength="1" style="--step: 4" />
   </g>
 </svg>
+
+<style>
+  .mark-draw > * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: mark-draw var(--anim-duration) var(--anim-ease) forwards;
+    /* Each stroke starts a fraction after the previous one; the duration
+       itself is identical for all of them. */
+    animation-delay: calc(var(--step) * 90ms);
+  }
+
+  @keyframes mark-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark-draw > * {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+</style>

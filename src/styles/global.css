@@ -78,6 +78,12 @@
 
 /* Brand gradient — theme-independent. */
 :root {
+  /* One duration and one easing curve for every motion on the page, so
+     reveals, the logo draw and hover states all feel like the same system.
+     Change these two values to retime the entire site. */
+  --anim-duration: 600ms;
+  --anim-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
   --brand-1: #5f1ffa;
   --brand-2: #b932a0;
   --brand-3: #f55d20;
@@ -217,6 +223,34 @@
      layouts that read better filling the viewport. Long-form prose inside
      them is constrained separately (max-w-xl etc.) so line length stays
      readable even as the shell grows. */
+  /* ---------------------------------------------------------------
+     Scroll reveal.
+
+     The hidden state is scoped to `.js`, which the head script adds before
+     paint. Without JavaScript the class never lands, so every section stays
+     visible instead of a broken blank page — the animation is an enhancement,
+     never a prerequisite for reading the site.
+
+     Stagger with an inline `--reveal-delay` on each element; the duration
+     itself stays constant so the whole page moves at one speed.
+     --------------------------------------------------------------- */
+  .reveal {
+    transition:
+      opacity var(--anim-duration) var(--anim-ease),
+      transform var(--anim-duration) var(--anim-ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
   .section-shell {
     width: 100%;
     max-width: 96rem;
