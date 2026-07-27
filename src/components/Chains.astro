@@ -73,19 +73,31 @@ const points = [
         }
       </dl>
 
-      {/* The panel beside this shows tag headings, so the page has to say
-          where a tag comes from. Nothing else on the site explains `#`, and
-          the app's own source notes the capture placeholders are its only
-          discovery path. */}
+      {/*
+        The panel beside this shows tag headings, so the page has to say where
+        a tag comes from. Nothing else on the site explains `#`, and the app's
+        own source notes the capture placeholders are its only discovery path.
+
+        Examples default to English and swap with the toggle. Showing an
+        English reader only `rapat tim #kerja` teaches them nothing about the
+        syntax, which is the whole point of the sentence.
+      */}
       <p
         class="reveal mt-8 text-sm leading-relaxed text-ink-mute"
         style="--reveal-delay: 360ms"
       >
         Group them by typing a tag:{" "}
-        <code class="font-mono text-ink-dim">rapat tim #kerja</code> files the
-        reminder under <span class="text-ink-dim">kerja</span> and keeps the tag
-        out of the title. Up to five per reminder, in either language, and never
-        guessed for you.
+        <code class="font-mono text-ink-dim" data-lang="en">team standup #work</code
+        ><code class="font-mono text-ink-dim" data-lang="id" hidden
+          >rapat tim #kerja</code
+        >{" "}
+        files the reminder under{" "}
+        <span class="text-ink-dim" data-lang="en">work</span><span
+          class="text-ink-dim"
+          data-lang="id"
+          hidden>kerja</span
+        > and keeps the tag out of the title. Up to five per reminder, in either
+        language, and never guessed for you.
       </p>
 
       <p
@@ -93,13 +105,73 @@ const points = [
         style="--reveal-delay: 400ms"
       >
         Chain them with <code class="font-mono text-ink-dim">/link</code>, or
-        let a phrase like <span class="text-ink-dim">"30m before"</span> create
-        the prep step for you.
+        let a phrase like{" "}
+        <span class="text-ink-dim" data-lang="en">"30m before"</span><span
+          class="text-ink-dim"
+          data-lang="id"
+          hidden>"30m sebelum"</span
+        > create the prep step for you.
       </p>
     </div>
 
     <div class="reveal min-w-0" style="--reveal-delay: 200ms">
+      <div
+        class="mb-3 inline-flex rounded-lg border border-line bg-surface p-0.5"
+        role="tablist"
+        aria-label="Example language"
+      >
+        {
+          [
+            { lang: "en", label: "English" },
+            { lang: "id", label: "Indonesia" },
+          ].map((option, i) => (
+            <button
+              type="button"
+              class="chain-lang rounded-md px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors"
+              data-lang-btn={option.lang}
+              role="tab"
+              aria-selected={i === 0 ? "true" : "false"}
+            >
+              {option.label}
+            </button>
+          ))
+        }
+      </div>
+
       <ChainVisual />
     </div>
   </div>
 </section>
+
+<style>
+  .chain-lang[aria-selected="true"] {
+    background: var(--lin-elevated);
+    color: var(--lin-ink);
+  }
+</style>
+
+<script>
+  /**
+   * One switch drives both the chain panel and the inline examples in the
+   * copy, so the prose never describes a syntax in a language the reader did
+   * not choose. Everything is already in the DOM; this only flips `hidden`.
+   */
+  const section = document.getElementById("chains");
+
+  if (section) {
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>("[data-lang-btn]")];
+    const variants = [...section.querySelectorAll<HTMLElement>("[data-lang]")];
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const lang = button.dataset.langBtn;
+        buttons.forEach((b) =>
+          b.setAttribute("aria-selected", String(b.dataset.langBtn === lang)),
+        );
+        variants.forEach((el) => {
+          el.hidden = el.dataset.lang !== lang;
+        });
+      });
+    });
+  }
+</script>

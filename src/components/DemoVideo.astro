@@ -56,7 +56,11 @@ import { SITE } from "../data/site";
             {SITE.shortcut}
           </kbd>
           <span class="truncate text-sm text-ink-mute">
-            besok jam 7 pagi kirim laporan<span class="demo-caret">|</span>
+            {/* English by default. Indonesian is demonstrated in the mini-trial
+                and the chain view, where it is labelled as such; used here it
+                would just be an unreadable string to most visitors. Taken from
+                the app's own rotating capture placeholder. */}
+            tomorrow 2pm team standup #work<span class="demo-caret">|</span>
           </span>
         </div>
       </div>

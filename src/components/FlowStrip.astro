@@ -11,7 +11,9 @@ import { SITE } from "../data/site";
 
 const steps = [
   { kind: "keys", label: SITE.shortcut, caption: "Anywhere, any app" },
-  { kind: "type", label: "besok jam 7 pagi kirim laporan", caption: "English or Indonesian" },
+  // English example, verbatim from the app's own capture placeholder. The
+  // caption carries the bilingual claim; the example itself has to be readable.
+  { kind: "type", label: "tomorrow 2pm team standup #work", caption: "English or Indonesian" },
   { kind: "keys", label: "Enter", caption: "Saved locally" },
   { kind: "done", label: "Back to work", caption: "Under 5 seconds" },
 ] as const;

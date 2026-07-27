@@ -253,34 +253,18 @@ function build(variant: Variant) {
 const rendered = variants.map(build);
 ---
 
-<div class="w-full" data-chain>
-  {/* Language switch, the app ships English and Indonesian UI, so the chain
-      view is shown in both rather than asserting bilingualism in prose. */}
-  <div
-    class="mb-3 inline-flex rounded-lg border border-line bg-surface p-0.5"
-    role="tablist"
-    aria-label="Chain view language"
-  >
-    {
-      rendered.map((variant, i) => (
-        <button
-          type="button"
-          class="chain-lang rounded-md px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors"
-          data-chain-lang={variant.lang}
-          role="tab"
-          aria-selected={i === 0 ? "true" : "false"}
-        >
-          {variant.label}
-        </button>
-      ))
-    }
-  </div>
-
+{/*
+  The language switch itself lives in `Chains.astro`, because it also swaps the
+  surrounding copy's examples. English is the default everywhere: an
+  English-speaking visitor shown only an Indonesian example learns nothing from
+  it, so Indonesian appears where it is explicitly labelled as such.
+*/}
+<div class="w-full">
   {
     rendered.map((variant, vi) => (
       <div
         class="chain-panel rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20"
-        data-chain-panel={variant.lang}
+        data-lang={variant.lang}
         hidden={vi !== 0}
         role="img"
         aria-label={
@@ -368,29 +352,3 @@ const rendered = variants.map(build);
   }
 </div>
 
-<style>
-  .chain-lang[aria-selected="true"] {
-    background: var(--lin-elevated);
-    color: var(--lin-ink);
-  }
-</style>
-
-<script>
-  // Both panels are already in the DOM; switching only flips `hidden`.
-  document.querySelectorAll<HTMLElement>("[data-chain]").forEach((root) => {
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-chain-lang]")];
-    buttons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const lang = button.dataset.chainLang;
-        buttons.forEach((b) =>
-          b.setAttribute("aria-selected", String(b.dataset.chainLang === lang)),
-        );
-        root
-          .querySelectorAll<HTMLElement>("[data-chain-panel]")
-          .forEach((panel) => {
-            panel.hidden = panel.dataset.chainPanel !== lang;
-          });
-      });
-    });
-  });
-</script>
