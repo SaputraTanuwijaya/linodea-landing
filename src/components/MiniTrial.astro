@@ -25,7 +25,7 @@ import Mark from "./Mark.astro";
       <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
         Type it the way you'd <span class="brand-text">say it</span>
       </h2>
-      {/* Careful with this claim: the app DOES have a dropdown — the slash
+      {/* Careful with this claim: the app DOES have a dropdown, the slash
           palette. What it has no need for is calendar pickers and forms. */}
       <p class="mt-4 text-lg leading-relaxed text-ink-dim">
         No calendar pickers, no forms to fill in. Linodea reads plain English
@@ -67,7 +67,7 @@ import Mark from "./Mark.astro";
               `pages/list/ListPage.tsx`): title, then the time as a muted line
               beneath it, then recurrence as a third line prefixed with ↻.
 
-              The row actions are rendered as spans, not buttons — this is an
+              The row actions are rendered as spans, not buttons, this is an
               illustration of the app's UI, and a real <button> that does
               nothing would be a broken affordance and a keyboard trap.
             */}
@@ -158,7 +158,7 @@ import Mark from "./Mark.astro";
             <li class="rounded-xl border border-line bg-surface px-4 py-3">
               <p class="font-mono text-sm text-ink-dim">{preset.input}</p>
               <p class="mt-1 text-sm text-ink">
-                <strong>{preset.title}</strong> — {preset.when}
+                <strong>{preset.title}</strong>, {preset.when}
                 {preset.tag ? ` · ${preset.tag}` : ""}
               </p>
             </li>
@@ -253,7 +253,7 @@ import Mark from "./Mark.astro";
 
     let index = 0;
     let paused = false;
-    /** True only while the section is on screen — no work off-screen. */
+    /** True only while the section is on screen, no work off-screen. */
     let onScreen = false;
     let timer: number | undefined;
     /** Incremented on every (re)start so stale async loops exit. */
@@ -356,7 +356,7 @@ import Mark from "./Mark.astro";
       setPaused(true);
       toggleEl.classList.add("hidden");
     } else {
-      // Only animate while visible — a demo running off-screen is wasted
+      // Only animate while visible, a demo running off-screen is wasted
       // battery. Visibility is computed from the element's own rect rather
       // than trusting IntersectionObserver alone: if the observer never
       // delivers, the capture bar would sit permanently empty, which looks

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------
-   Linodea landing — design tokens.
+   Linodea landing, design tokens.
 
    Mirrors the desktop app's token model (apps/desktop/src/app/App.css)
    so the site and the product feel like one thing: zinc neutrals,
@@ -35,7 +35,7 @@
   --lin-success: rgb(74 222 128);
   --lin-danger: rgb(252 165 165);
 
-  /* Tag palette — copied from the app's App.css. Tags are open-ended, so a
+  /* Tag palette, copied from the app's App.css. Tags are open-ended, so a
      colour is derived by hashing the tag into these six slots (see
      `ChainVisual.astro`). Order is stable: reordering recolours every tag. */
   --lin-tag-1: rgb(96 165 250);
@@ -67,7 +67,7 @@
   --lin-success: rgb(22 163 74);
   --lin-danger: rgb(190 18 60);
 
-  /* Darker shades for contrast on the light surface — again matching the app. */
+  /* Darker shades for contrast on the light surface, again matching the app. */
   --lin-tag-1: rgb(37 99 235);
   --lin-tag-2: rgb(22 163 74);
   --lin-tag-3: rgb(147 51 234);
@@ -79,7 +79,7 @@
   color-scheme: light;
 }
 
-/* Brand gradient — theme-independent. */
+/* Brand gradient, theme-independent. */
 :root {
   /* One duration and one easing curve for every motion on the page, so
      reveals, the logo draw and hover states all feel like the same system.
@@ -124,8 +124,8 @@
   /* Global scale.
 
      Tailwind's type and spacing scales are rem-based, so moving the root
-     font-size scales the whole page proportionally — type, padding, gaps,
-     icons and radii together — instead of drifting out of proportion the way
+     font-size scales the whole page proportionally, type, padding, gaps,
+     icons and radii together, instead of drifting out of proportion the way
      hand-editing individual classes does.
 
      Phone and tablet stay at the 16px browser default (already correctly
@@ -153,7 +153,7 @@
 
   @media (min-width: 1800px) {
     html {
-      font-size: 130%; /* 20.8px — the full +30% */
+      font-size: 130%; /* 20.8px, the full +30% */
     }
   }
 
@@ -197,7 +197,7 @@
 
 @layer components {
   /* Gradient text that degrades to a solid accent where background-clip
-     is unsupported — the headline must never render invisible. */
+     is unsupported, the headline must never render invisible. */
   .brand-text {
     color: var(--lin-accent);
   }
@@ -232,7 +232,7 @@
 
      The hidden state is scoped to `.js`, which the head script adds before
      paint. Without JavaScript the class never lands, so every section stays
-     visible instead of a broken blank page — the animation is an enhancement,
+     visible instead of a broken blank page, the animation is an enhancement,
      never a prerequisite for reading the site.
 
      Stagger with an inline `--reveal-delay` on each element; the duration

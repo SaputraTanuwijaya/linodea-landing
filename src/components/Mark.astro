@@ -1,6 +1,6 @@
 ---
 /**
- * The Linodea symbol: three nodes linked along an L-path — "Linear + Nodes".
+ * The Linodea symbol: three nodes linked along an L-path, "Linear + Nodes".
  *
  * Geometry is TRACED FROM THE REAL ARTWORK (`public/brand/logo.png`), not
  * approximated. Every number below was measured off that file by scanning
@@ -10,7 +10,7 @@
  *   midline radius 60      stroke 17     (ratio 0.28)
  *   elbow radius   65
  *   connectors start ~15px clear of the node they leave and stop ~14px short
- *   of the one they enter — the mark has visible gaps, it is not continuous.
+ *   of the one they enter, the mark has visible gaps, it is not continuous.
  *
  * Coordinates are kept in the source artwork's own pixel space so they can be
  * re-checked against the PNG directly; the viewBox crops to the artwork.
@@ -23,7 +23,7 @@ interface Props {
       page's global font-size steps rather than staying pinned. */
   size?: number;
   class?: string;
-  /** Unique suffix for the gradient id — required when several marks share a page. */
+  /** Unique suffix for the gradient id, required when several marks share a page. */
   id?: string;
   title?: string;
   /** Draw the chain stroke-by-stroke on load, then loop a traversal pulse. */
@@ -32,7 +32,7 @@ interface Props {
    * Stroke weight in artwork units. 17 is the artwork's true value; the app's
    * own notes record that the mark "reads faint at small sizes", which is a
    * property of the real logo, not a flaw here. Small UI placements therefore
-   * pass a heavier value as an optical correction — standard practice for a
+   * pass a heavier value as an optical correction, standard practice for a
    * logo reproduced below its intended size.
    */
   strokeWidth?: number;
@@ -50,7 +50,7 @@ const {
 const gradientId = `linodea-grad-${id}`;
 const rem = `${size / 16}rem`;
 
-// Traced from logo.png — see the note above.
+// Traced from logo.png, see the note above.
 const CONNECTOR_1 = "M387 489 V532 a65 65 0 0 0 65 65 H558";
 const CONNECTOR_2 = "M648 681 V730 a65 65 0 0 0 65 65 H789";
 /** Head-to-tail route through every node centre, for the traversal pulse. */
@@ -96,7 +96,7 @@ const TRAVERSAL =
       dash-offset animation draws circles and paths at the same rate without
       measuring each geometry.
 
-      Drawn in chain order — node, link, node, link, node — so it reads as the
+      Drawn in chain order, node, link, node, link, node, so it reads as the
       chain assembling itself rather than parts fading in.
     */}
     <circle cx="387" cy="397" r="60" pathLength="1" style="--step: 0" />
@@ -107,7 +107,7 @@ const TRAVERSAL =
   </g>
 
   {/*
-    Linked-list traversal — the mark is literally a linked list, so a single
+    Linked-list traversal, the mark is literally a linked list, so a single
     short dash is walked head to tail through every node centre and elbow.
   */}
   {

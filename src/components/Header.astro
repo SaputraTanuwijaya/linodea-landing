@@ -16,7 +16,7 @@ const release = await getRelease();
       aria-label={`${SITE.name} home`}
     >
       {/* strokeWidth above the artwork's true 17: at this size the real weight
-          renders under 1px and reads faint — the app's own known issue. */}
+          renders under 1px and reads faint, the app's own known issue. */}
       <Mark size={28} id="header" animated strokeWidth={28} />
       <span class="text-lg">{SITE.name}</span>
     </a>
@@ -114,7 +114,7 @@ const release = await getRelease();
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      /* Storage blocked — the toggle still works for this session. */
+      /* Storage blocked, the toggle still works for this session. */
     }
   });
 </script>

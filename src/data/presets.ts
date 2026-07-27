@@ -8,7 +8,7 @@
  *
  * They are hardcoded on purpose. The demo is a curated preset, not a live
  * playground, so the landing page ships no parser code and shares nothing with
- * the app — but what a visitor sees still matches what the app would produce.
+ * the app, but what a visitor sees still matches what the app would produce.
  *
  * If the parser's behaviour changes, re-capture these rather than editing them
  * by hand; the whole point is that they are not invented.
@@ -17,7 +17,7 @@
 export interface Preset {
   /** Exactly what gets typed into the faux capture bar. */
   input: string;
-  /** Language of the input — shown as a badge to make bilingual support obvious. */
+  /** Language of the input, shown as a badge to make bilingual support obvious. */
   lang: "EN" | "ID";
   /** Parsed reminder title. */
   title: string;
@@ -26,7 +26,7 @@ export interface Preset {
    *
    * The app formats with `Intl.DateTimeFormat(undefined, { dateStyle:
    * "medium", timeStyle: "short" })` (see `shared/lib/datetime.ts`), which in
-   * en-US gives "Aug 17, 2026, 8:00 AM" — no weekday, 12-hour clock. Match
+   * en-US gives "Aug 17, 2026, 8:00 AM", no weekday, 12-hour clock. Match
    * that shape; do not invent a tidier one.
    */
   when: string;

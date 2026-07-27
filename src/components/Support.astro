@@ -5,7 +5,7 @@
  * Mirrors the app's Settings → Support panel, including its rule: an empty URL
  * renders a disabled "coming soon" state rather than linking to a page that
  * does not exist. `LINKS.feedback` is empty until the Google Form is made, so
- * that button is inert by design — filling in the URL turns it on.
+ * that button is inert by design, filling in the URL turns it on.
  *
  * Uses the real Ko-fi and Saweria marks. Both read correctly on light and dark
  * (Ko-fi's cup is a coloured SVG; the Saweria mark is an orange disc), which is
@@ -28,8 +28,8 @@ const hasFeedback = LINKS.feedback.length > 0;
       </h2>
       <p class="mt-4 text-lg leading-relaxed text-ink-dim">
         Linodea has no subscription and no paywall. If it saves you a dropped
-        ball or two, a donation keeps it going — and telling me what broke helps
-        even more.
+        ball or two, a donation keeps it going. Telling me what broke helps even
+        more.
       </p>
     </div>
 

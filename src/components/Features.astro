@@ -2,7 +2,7 @@
 /**
  * Six capability cards.
  *
- * Chains are deliberately NOT one of them — they get a dedicated section
+ * Chains are deliberately NOT one of them, they get a dedicated section
  * immediately below, where the real chain view can carry the argument. What
  * sits here is everything else the app actually does today, drawn from
  * `docs/00_README.md` and `docs/01_product_identity.md`. Nothing aspirational:
@@ -11,8 +11,11 @@
 
 const features = [
   {
-    title: "Two languages, no syntax",
-    body: "A deterministic parser reads English and Indonesian — relative times, absolute calendar dates, number words, and common typos. It runs on your machine, so there is nothing to wait for.",
+    // Not "two languages": more are planned, so a count in the title would
+    // become false on the next release. Name the languages in the body, where
+    // adding a third is a one-word edit.
+    title: "Plain language, no syntax",
+    body: "A deterministic parser handles relative times, absolute calendar dates, number words and common typos. It speaks English and Indonesian today, with more planned, and it runs on your machine so there is nothing to wait for.",
     icon: "languages",
   },
   {
@@ -27,7 +30,7 @@ const features = [
   },
   {
     title: "Yours, on your disk",
-    body: "Reminders live in a local SQLite file. No account, no cloud, no telemetry — and the full source is public, so you can verify precisely that claim.",
+    body: "Reminders live in a local SQLite file. No account, no cloud, no telemetry, and the full source is public, so you can verify precisely that claim.",
     icon: "lock",
   },
   {
@@ -36,8 +39,11 @@ const features = [
     icon: "shield",
   },
   {
+    // Careful here: AI assist is a fallback for phrases the local parser can't
+    // resolve. Whether that reliably covers languages the parser does not
+    // speak is untested, so this claims the mechanism, not the outcome.
     title: "AI only if you ask",
-    body: "Optional Gemini assist with your own API key, used only when the local parser is unsure — and it always asks before saving. Leave it off and nothing changes.",
+    body: "Bring your own Gemini key and optional assist steps in when the local parser cannot make sense of a phrase, always asking before it saves. Leave it off and nothing changes.",
     icon: "sparkles",
   },
 ] as const;

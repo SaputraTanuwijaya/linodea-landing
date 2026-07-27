@@ -1,4 +1,4 @@
-# Linodea — landing page
+# Linodea, landing page
 
 Marketing site for [Linodea](https://github.com/SaputraTanuwijaya/linodea), a
 local-first, keyboard-first desktop reminder app for Windows.
@@ -8,8 +8,8 @@ desktop application and stays out of its installer.
 
 ## Stack
 
-- [Astro](https://astro.build) — static output, near-zero client JavaScript
-- [Tailwind CSS v4](https://tailwindcss.com) — via `@tailwindcss/vite`
+- [Astro](https://astro.build), static output, near-zero client JavaScript
+- [Tailwind CSS v4](https://tailwindcss.com), via `@tailwindcss/vite`
 - Node `22.14.0` (see `.node-version`)
 
 ## Local development
@@ -29,7 +29,7 @@ in development too.
 | --- | --- |
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check (`astro check`) and build to `dist/` |
-| `npm run preview` | Serve the built output — use this to confirm the base path resolves |
+| `npm run preview` | Serve the built output, use this to confirm the base path resolves |
 
 ## How it stays in sync with the app
 
@@ -45,14 +45,14 @@ refresh. If the API is unreachable, the build falls back to the values in
 
 ## Content worth knowing about
 
-- `src/data/presets.ts` — the mini-trial examples. These are **real parser
+- `src/data/presets.ts`, the mini-trial examples. These are **real parser
   output** captured at a fixed reference time, not invented. Re-capture them
   rather than editing by hand.
-- `src/components/ChainVisual.astro` — the chain view, ported from the app's
+- `src/components/ChainVisual.astro`, the chain view, ported from the app's
   `ChainPage.tsx` using its actual layout constants and path maths.
-- `src/components/Mark.astro` — the logo, traced from `public/brand/logo.png`
+- `src/components/Mark.astro`, the logo, traced from `public/brand/logo.png`
   by measurement rather than by eye.
-- `src/data/site.ts` — external links. An empty URL renders a disabled "coming
+- `src/data/site.ts`, external links. An empty URL renders a disabled "coming
   soon" state, matching the app's own convention; `feedback` is empty until the
   form exists.
 
@@ -63,7 +63,7 @@ Pushes to `main` build and deploy via `.github/workflows/deploy.yml`.
 One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 > GitHub Pages does not serve private repositories on the free plan. The repo
-> must be public for the site to go live, or deploy to Netlify/Vercel instead —
+> must be public for the site to go live, or deploy to Netlify/Vercel instead -
 > both of which also remove the need for the `base` path.
 
 ## License

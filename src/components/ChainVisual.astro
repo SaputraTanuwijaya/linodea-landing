@@ -2,7 +2,7 @@
 /**
  * A faithful static recreation of the app's chain view, in both UI languages.
  *
- * Ported from `apps/desktop/src/pages/chain/ChainPage.tsx` — same layout
+ * Ported from `apps/desktop/src/pages/chain/ChainPage.tsx`, same layout
  * constants (ROW_H / BASE_X / INDENT), same `elbow()` path maths, same
  * flattening rule (children earlier than their parent render ABOVE it as
  * preps, later ones BELOW as follow-ups).
@@ -11,13 +11,13 @@
  * open-ended user-authored tags (app commit "major update to categorization").
  * Sections are therefore grouped by `tags[0]`, the header prints the tag
  * verbatim, secondary tags render as chips after the title, and colours come
- * from `tagColor()` — an FNV-1a hash into a six-slot palette, reproduced here
+ * from `tagColor()`, an FNV-1a hash into a six-slot palette, reproduced here
  * exactly so a given tag gets the same colour as it would in the app.
  *
  * Both language variants are rendered server-side and toggled with CSS, so
  * switching costs no request and works before any JavaScript loads.
  *
- * Sample data only — no live parser, no app code imported.
+ * Sample data only, no live parser, no app code imported.
  */
 
 // --- geometry (verbatim from ChainPage.tsx) -------------------------------
@@ -44,7 +44,7 @@ const TAG_PALETTE = [
 ];
 const UNTAGGED_COLOR = "var(--lin-tag-none)";
 
-/** FNV-1a, 32-bit — same hash the app uses, so colours match. */
+/** FNV-1a, 32-bit, same hash the app uses, so colours match. */
 function hashTag(tag: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < tag.length; i += 1) {
@@ -73,7 +73,7 @@ interface DemoNode {
 interface Variant {
   lang: "en" | "id";
   label: string;
-  /** Panel header — `strings.chain.queued`. */
+  /** Panel header, `strings.chain.queued`. */
   heading: string;
   /** `strings.chain.clear`. */
   clear: string;
@@ -229,7 +229,7 @@ function flatten(roots: DemoNode[]): FlatRow[] {
 }
 
 function build(variant: Variant) {
-  // Group roots by their first tag, untagged last — as the app buckets them.
+  // Group roots by their first tag, untagged last, as the app buckets them.
   const groups = new Map<string, DemoNode[]>();
   variant.roots.forEach((root) => {
     const key = primaryTag(root) ?? "";
@@ -275,7 +275,7 @@ const rendered = variants.map(build);
 ---
 
 <div class="w-full" data-chain>
-  {/* Language switch — the app ships English and Indonesian UI, so the chain
+  {/* Language switch, the app ships English and Indonesian UI, so the chain
       view is shown in both rather than asserting bilingualism in prose. */}
   <div
     class="mb-3 inline-flex rounded-lg border border-line bg-surface p-0.5"
@@ -364,7 +364,7 @@ const rendered = variants.map(build);
                       {row.node.title}
                     </span>
 
-                    {/* Secondary tags only — the primary one is the section header. */}
+                    {/* Secondary tags only, the primary one is the section header. */}
                     {(row.node.tags ?? []).slice(1).map((tag) => (
                       <span
                         class="ml-1.5 flex-none rounded px-1.5 py-0.5 text-[10px] leading-none"

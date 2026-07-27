@@ -3,7 +3,7 @@
  * The conversion section.
  *
  * Two jobs: give the installer, and pre-empt the SmartScreen warning. The app
- * is not code-signed, so Windows *will* show "Windows protected your PC" — a
+ * is not code-signed, so Windows *will* show "Windows protected your PC", a
  * visitor who hits that unprepared assumes malware and leaves. Saying it first,
  * plainly, converts a scare into a sign of candour.
  *
@@ -56,7 +56,7 @@ const release = await getRelease();
       </div>
     </div>
 
-    {/* SmartScreen coaching — deliberately prominent, not buried in an FAQ. */}
+    {/* SmartScreen coaching, deliberately prominent, not buried in an FAQ. */}
     <div
       class="reveal mx-auto mt-12 max-w-2xl rounded-2xl border p-6"
       style="--reveal-delay: 120ms; border-color: color-mix(in srgb, var(--lin-warning) 40%, transparent); background: color-mix(in srgb, var(--lin-warning) 8%, transparent);"
@@ -86,7 +86,7 @@ const release = await getRelease();
             <strong class="font-semibold text-ink">Run anyway</strong>.
           </p>
           <p class="mt-2 text-sm leading-relaxed text-ink-dim">
-            It's safe — and because the
+            It's safe, and because the
             <a
               href={LINKS.source}
               target="_blank"

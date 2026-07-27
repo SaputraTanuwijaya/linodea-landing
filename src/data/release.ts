@@ -6,7 +6,7 @@
  * moment a new release ships, and a hardcoded version string silently goes
  * stale. Asking GitHub at build time fixes both at once.
  *
- * The app publishes an NSIS installer (`-setup.exe`) — there is no .msi; the
+ * The app publishes an NSIS installer (`-setup.exe`), there is no .msi; the
  * Tauri bundle targets `nsis` only, so the updater has a single install path.
  *
  * Failure is non-fatal: if the API is unreachable or rate-limited (the
@@ -16,7 +16,7 @@
  *
  * NOTE ON STALENESS: this resolves when the *site* builds, not when the app
  * releases. Publishing a new app release does not rebuild this page by itself
- * — the deploy workflow also runs on a schedule so it catches up, and can be
+ *, the deploy workflow also runs on a schedule so it catches up, and can be
  * kicked manually from the Actions tab.
  */
 
@@ -83,7 +83,7 @@ export async function getRelease(): Promise<ReleaseInfo> {
     };
     console.info(
       `[release] resolved v${cached.version}` +
-        (cached.installerName ? ` — ${cached.installerName}` : ""),
+        (cached.installerName ? `, ${cached.installerName}` : ""),
     );
   } catch (error) {
     cached = { ...FALLBACK, resolved: false };

@@ -9,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = `${SITE.name} — ${SITE.tagline}`,
+  title = `${SITE.name}: ${SITE.tagline}`,
   description = SITE.description,
 } = Astro.props;
 
@@ -65,7 +65,7 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
                 : "dark";
           document.documentElement.dataset.theme = theme;
         } catch (e) {
-          /* localStorage blocked — the dark default in the markup stands. */
+          /* localStorage blocked, the dark default in the markup stands. */
         }
       })();
     </script>
@@ -84,7 +84,7 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
       /**
        * Reveal elements as they scroll into view.
        *
-       * Each element animates once, then stops being observed — re-animating
+       * Each element animates once, then stops being observed, re-animating
        * on every pass is distracting when scrolling back up. Anything already
        * on screen at load (the hero) fires immediately, so above-the-fold
        * content is never gated behind a scroll.
@@ -96,7 +96,7 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
       if (reduced || !("IntersectionObserver" in window)) {
         revealables.forEach(show);
       } else {
-        // Pass 1 — synchronous. Anything already on screen is revealed straight
+        // Pass 1, synchronous. Anything already on screen is revealed straight
         // away, without waiting for an observer callback. Above-the-fold content
         // therefore never depends on the observer firing at all.
         revealables.forEach((el) => {
@@ -104,7 +104,7 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
           if (box.top < window.innerHeight && box.bottom > 0) show(el);
         });
 
-        // Pass 2 — observe whatever is still below the fold.
+        // Pass 2, observe whatever is still below the fold.
         const observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
@@ -121,8 +121,8 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}/og-image.png`.replace(/\/+/
           if (!el.classList.contains("is-visible")) observer.observe(el);
         });
 
-        // Failsafe. If the observer never delivers — a backgrounded tab on
-        // load, an odd embedded webview — content must not stay invisible.
+        // Failsafe. If the observer never delivers, a backgrounded tab on
+        // load, an odd embedded webview, content must not stay invisible.
         // Missing an animation is acceptable; a blank page is not.
         window.setTimeout(() => revealables.forEach(show), 3000);
       }
