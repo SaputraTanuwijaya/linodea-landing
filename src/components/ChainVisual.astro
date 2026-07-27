@@ -259,13 +259,18 @@ const rendered = variants.map(build);
   English-speaking visitor shown only an Indonesian example learns nothing from
   it, so Indonesian appears where it is explicitly labelled as such.
 */}
-<div class="w-full">
+{/* `grid` stacks both panels in one cell: the container keeps the height of
+    the taller one, so switching cannot shift anything around it. */}
+<div class="grid w-full">
   {
     rendered.map((variant, vi) => (
       <div
-        class="chain-panel rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20"
+        class:list={[
+          "lang-variant chain-panel rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20",
+          vi === 0 && "is-active",
+        ]}
         data-lang={variant.lang}
-        hidden={vi !== 0}
+        aria-hidden={vi !== 0 ? "true" : undefined}
         role="img"
         aria-label={
           variant.lang === "en"

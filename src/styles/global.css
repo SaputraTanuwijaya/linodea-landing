@@ -255,6 +255,36 @@
     transform: none;
   }
 
+  /* ---------------------------------------------------------------
+     Language variants.
+
+     Both languages are stacked in the SAME grid cell, so the container is
+     always as tall as the taller one and swapping cannot reflow the page.
+     That matters more than the fade: the Indonesian copy wraps to an extra
+     line at some widths, which previously grew the column and nudged the
+     chain panel sideways-of-centre on every toggle.
+
+     `visibility` (not just opacity) keeps the inactive copy out of the
+     accessibility tree, and its zero-length transition is delayed so it only
+     flips once the fade has finished.
+     --------------------------------------------------------------- */
+  .lang-variant {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--anim-duration) var(--anim-ease),
+      visibility 0s linear var(--anim-duration);
+  }
+
+  .lang-variant.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--anim-duration) var(--anim-ease),
+      visibility 0s;
+  }
+
   .section-shell {
     width: 100%;
     max-width: 96rem;
