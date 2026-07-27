@@ -1,0 +1,43 @@
+---
+import Mark from "./Mark.astro";
+import { SITE, LINKS } from "../data/site";
+
+const links = [
+  { href: LINKS.source, label: "Source" },
+  { href: LINKS.license, label: "License" },
+  { href: LINKS.releases, label: "Releases" },
+];
+---
+
+<footer class="border-t border-line-soft py-10">
+  <div
+    class="section-shell flex flex-col items-center justify-between gap-6 sm:flex-row"
+  >
+    <div class="flex items-center gap-2.5">
+      <Mark size={22} id="footer" strokeWidth={30} />
+      <p class="text-sm text-ink-mute">
+        © {SITE.year} {SITE.author}
+      </p>
+    </div>
+
+    <nav aria-label="Footer" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm text-ink-dim transition-colors hover:text-ink"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  <p class="section-shell mt-6 text-center text-xs text-ink-mute sm:text-left">
+    Source-available under the PolyForm Noncommercial License 1.0.0. Not
+    affiliated with Microsoft or Google.
+  </p>
+</footer>

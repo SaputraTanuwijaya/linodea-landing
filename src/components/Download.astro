@@ -1,0 +1,111 @@
+---
+/**
+ * The conversion section.
+ *
+ * Two jobs: give the installer, and pre-empt the SmartScreen warning. The app
+ * is not code-signed, so Windows *will* show "Windows protected your PC" — a
+ * visitor who hits that unprepared assumes malware and leaves. Saying it first,
+ * plainly, converts a scare into a sign of candour.
+ *
+ * The installer link and version come from the GitHub release at build time.
+ */
+import { LINKS } from "../data/site";
+import { getRelease } from "../data/release";
+
+const release = await getRelease();
+---
+
+<section id="download" class="py-20 sm:py-28">
+  <div class="section-shell">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        Get it on <span class="brand-text">Windows</span>
+      </h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-dim">
+        One installer, no account, no setup wizard to fight. It updates itself
+        quietly from then on.
+      </p>
+
+      <div class="mt-8 flex flex-col items-center gap-3">
+        <a
+          href={release.installerUrl}
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl brand-fill px-7 py-4 text-lg font-medium text-white shadow-lg shadow-black/20 transition-transform hover:-translate-y-0.5"
+        >
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4"></path>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+          Download for Windows
+        </a>
+
+        <p class="text-sm text-ink-mute">
+          v{release.version} · Windows 10 and 11 (64-bit){
+            release.sizeMb && ` · ${release.sizeMb}`
+          }
+        </p>
+      </div>
+    </div>
+
+    {/* SmartScreen coaching — deliberately prominent, not buried in an FAQ. */}
+    <div
+      class="reveal mx-auto mt-12 max-w-2xl rounded-2xl border p-6"
+      style="--reveal-delay: 120ms; border-color: color-mix(in srgb, var(--lin-warning) 40%, transparent); background: color-mix(in srgb, var(--lin-warning) 8%, transparent);"
+    >
+      <div class="flex gap-4">
+        <svg
+          class="size-5 shrink-0 text-warning"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 9v4M12 17h.01"></path>
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+        </svg>
+        <div class="min-w-0">
+          <h3 class="text-base font-semibold text-ink">
+            A note on the Windows warning
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
+            Linodea isn't code-signed yet, so Windows may show
+            <em class="not-italic font-medium text-ink">"Windows protected your PC."</em>
+            Click <strong class="font-semibold text-ink">More info</strong> →
+            <strong class="font-semibold text-ink">Run anyway</strong>.
+          </p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
+            It's safe — and because the
+            <a
+              href={LINKS.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-accent underline underline-offset-4">full source is public</a
+            >, you can verify exactly what you're running, or build it yourself.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="reveal mt-6 text-center text-sm text-ink-mute" style="--reveal-delay: 180ms">
+      <a
+        href={LINKS.releases}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline decoration-line underline-offset-4 transition-colors hover:text-ink-dim"
+        >All releases and changelog</a
+      >
+    </p>
+  </div>
+</section>

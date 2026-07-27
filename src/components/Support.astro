@@ -1,0 +1,93 @@
+---
+/**
+ * Donations + feedback.
+ *
+ * Mirrors the app's Settings → Support panel, including its rule: an empty URL
+ * renders a disabled "coming soon" state rather than linking to a page that
+ * does not exist. `LINKS.feedback` is empty until the Google Form is made, so
+ * that button is inert by design — filling in the URL turns it on.
+ *
+ * Uses the real Ko-fi and Saweria marks. Both read correctly on light and dark
+ * (Ko-fi's cup is a coloured SVG; the Saweria mark is an orange disc), which is
+ * why these are safe here even though the app deliberately avoided the wider
+ * branded banner PNGs.
+ */
+import { LINKS } from "../data/site";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const asset = (path: string) => `${base}/${path}`.replace(/\/{2,}/g, "/");
+
+const hasFeedback = LINKS.feedback.length > 0;
+---
+
+<section id="support" class="border-t border-line-soft bg-surface/40 py-20 sm:py-28">
+  <div class="section-shell">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        Built by one person, <span class="brand-text">funded by goodwill</span>
+      </h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-dim">
+        Linodea has no subscription and no paywall. If it saves you a dropped
+        ball or two, a donation keeps it going — and telling me what broke helps
+        even more.
+      </p>
+    </div>
+
+    <div class="reveal mx-auto mt-10 flex max-w-2xl flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style="--reveal-delay: 120ms">
+      <a
+        href={LINKS.koFi}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-5 py-3.5 font-medium text-ink transition-colors hover:bg-elevated"
+      >
+        <img src={asset("brand/kofi.svg")} alt="" width="22" height="22" class="size-5.5 shrink-0" />
+        Support on Ko-fi
+      </a>
+
+      <a
+        href={LINKS.saweria}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-5 py-3.5 font-medium text-ink transition-colors hover:bg-elevated"
+      >
+        <img
+          src={asset("brand/Saweria_512px.png")}
+          alt=""
+          width="22"
+          height="22"
+          class="size-5.5 shrink-0 rounded-full"
+          loading="lazy"
+        />
+        Support on Saweria
+      </a>
+
+      {
+        hasFeedback ? (
+          <a
+            href={LINKS.feedback}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-5 py-3.5 font-medium text-ink transition-colors hover:bg-elevated"
+          >
+            Send feedback
+          </a>
+        ) : (
+          /* Inert on purpose: never link to a form that does not exist yet. */
+          <span
+            class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-dashed border-line px-5 py-3.5 font-medium text-ink-mute"
+            aria-disabled="true"
+          >
+            Send feedback
+            <span class="rounded-md bg-elevated px-1.5 py-0.5 text-[0.65rem] uppercase tracking-wide">
+              Soon
+            </span>
+          </span>
+        )
+      }
+    </div>
+
+    <p class="reveal mt-6 text-center text-sm text-ink-mute" style="--reveal-delay: 180ms">
+      Donations are optional and always will be.
+    </p>
+  </div>
+</section>
