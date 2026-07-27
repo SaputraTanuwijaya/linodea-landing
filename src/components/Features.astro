@@ -1,0 +1,122 @@
+---
+/**
+ * Six capability cards.
+ *
+ * Chains are deliberately NOT one of them — they get a dedicated section
+ * immediately below, where the real chain view can carry the argument. What
+ * sits here is everything else the app actually does today, drawn from
+ * `docs/00_README.md` and `docs/01_product_identity.md`. Nothing aspirational:
+ * every claim below is shipped behaviour in v0.1.3.
+ */
+
+const features = [
+  {
+    title: "Two languages, no syntax",
+    body: "A deterministic parser reads English and Indonesian — relative times, absolute calendar dates, number words, and common typos. It runs on your machine, so there is nothing to wait for.",
+    icon: "languages",
+  },
+  {
+    title: "Keyboard all the way down",
+    body: "Slash commands cover both modifiers and navigation: /countdown, /recur and /link, plus /list, /chain and /settings. A power user never reaches for the mouse.",
+    icon: "keyboard",
+  },
+  {
+    title: "Warnings before the deadline",
+    body: "Set your own prealerts and Linodea taps you ahead of time, not just when it is already due. Add /countdown for an on-screen timer that keeps exact-second timing.",
+    icon: "bell",
+  },
+  {
+    title: "Yours, on your disk",
+    body: "Reminders live in a local SQLite file. No account, no cloud, no telemetry — and the full source is public, so you can verify precisely that claim.",
+    icon: "lock",
+  },
+  {
+    title: "Always watching",
+    body: "It lives in the tray and can start with Windows. A reminder that came due while your machine slept still surfaces when you return, tagged so you know it slipped.",
+    icon: "shield",
+  },
+  {
+    title: "AI only if you ask",
+    body: "Optional Gemini assist with your own API key, used only when the local parser is unsure — and it always asks before saving. Leave it off and nothing changes.",
+    icon: "sparkles",
+  },
+] as const;
+
+const paths: Record<string, string[]> = {
+  languages: ["m5 8 6 6", "m4 14 6-6 2-3", "M2 5h12", "M7 2h1", "m22 22-5-10-5 10", "M14 18h6"],
+  keyboard: [
+    "M10 8h.01M14 8h.01M18 8h.01M6 8h.01M7 16h10",
+    "M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z",
+    "M6 12h.01M10 12h.01M14 12h.01M18 12h.01",
+  ],
+  bell: ["M10.3 21a1.94 1.94 0 0 0 3.4 0", "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"],
+  lock: ["M2 18v3", "M20 18v3", "M7 11V7a5 5 0 0 1 10 0v4", "M5 11h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"],
+  shield: ["M20 13c0 5-3.5 7.5-7.7 8.9a1.9 1.9 0 0 1-1.3 0C6.8 20.5 3.3 18 3.3 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.9 1.9 0 0 1 2.6 0C15 3.8 17.5 5 19.5 5a1 1 0 0 1 1 1z"],
+  sparkles: [
+    "M9.9 2.5 8.6 5.9a2 2 0 0 1-1.2 1.2L4 8.4l3.4 1.3a2 2 0 0 1 1.2 1.2l1.3 3.4 1.3-3.4a2 2 0 0 1 1.2-1.2l3.4-1.3-3.4-1.3a2 2 0 0 1-1.2-1.2z",
+    "M18 14l-.7 1.8a1 1 0 0 1-.5.5L15 17l1.8.7a1 1 0 0 1 .5.5L18 20l.7-1.8a1 1 0 0 1 .5-.5L21 17l-1.8-.7a1 1 0 0 1-.5-.5z",
+  ],
+};
+---
+
+<section id="features" class="py-20 sm:py-28">
+  <div class="section-shell">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        Small app, <span class="brand-text">serious about the basics</span>
+      </h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-dim">
+        Everything here works today, offline, on your own machine.
+      </p>
+    </div>
+
+    <ul class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((feature, i) => (
+          <li
+            class="feature-card reveal rounded-2xl border border-line bg-surface p-6"
+            style={`--reveal-delay: ${(i % 3) * 80}ms`}
+          >
+            <span
+              class="mb-4 grid size-11 place-items-center rounded-xl"
+              style="background: var(--lin-accent-soft); color: var(--lin-accent);"
+              aria-hidden="true"
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                {paths[feature.icon].map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+            </span>
+            <h3 class="text-base font-semibold text-ink">{feature.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-dim">{feature.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .feature-card {
+    /* Transform is excluded from the transition: the reveal system animates
+       transform, and a second transition on the same property would fight it
+       mid-reveal and make cards jitter as they arrive. */
+    transition:
+      border-color var(--anim-duration) var(--anim-ease),
+      background-color var(--anim-duration) var(--anim-ease);
+  }
+
+  .feature-card:hover {
+    border-color: var(--lin-accent);
+    background-color: var(--lin-elevated);
+  }
+</style>
