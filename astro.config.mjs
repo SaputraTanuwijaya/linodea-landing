@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
+import sitemap from "@astrojs/sitemap";
 
 /**
  * Deployed as a GitHub Pages *project* site, so the built asset URLs must be
@@ -14,6 +15,9 @@ export default defineConfig({
   site: "https://saputratanuwijaya.github.io",
   base: "/linodea-landing",
   trailingSlash: "ignore",
+  // Generates sitemap-index.xml, which public/robots.txt points at. Adding
+  // pages later requires no change here.
+  integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },

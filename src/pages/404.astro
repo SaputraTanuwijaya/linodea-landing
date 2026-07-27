@@ -1,0 +1,42 @@
+---
+/**
+ * Without this, GitHub Pages serves its own generic 404, which drops the
+ * visitor out of the site entirely. This keeps them in it, with a way back.
+ */
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE, LINKS } from "../data/site";
+
+const home = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+---
+
+<Base title={`Page not found: ${SITE.name}`} description="That page does not exist.">
+  <Header />
+  <main id="main" class="section-shell flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+    <p class="text-sm font-semibold uppercase tracking-wider text-accent">404</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      That page isn't <span class="brand-text">here</span>
+    </h1>
+    <p class="mt-4 max-w-md text-lg leading-relaxed text-ink-dim">
+      The link may be out of date, or the page may have moved.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href={home}
+        class="rounded-xl brand-fill px-6 py-3.5 font-medium text-white transition-transform hover:-translate-y-0.5"
+      >
+        Back to the start
+      </a>
+      <a
+        href={LINKS.source}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-xl border border-line px-6 py-3.5 font-medium text-ink transition-colors hover:bg-elevated"
+      >
+        View the source
+      </a>
+    </div>
+  </main>
+  <Footer />
+</Base>
