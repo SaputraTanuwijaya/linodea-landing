@@ -15,8 +15,8 @@
  * build log can say so.
  *
  * NOTE ON STALENESS: this resolves when the *site* builds, not when the app
- * releases. Publishing a new app release does not rebuild this page by itself
- *, the deploy workflow also runs on a schedule so it catches up, and can be
+ * releases. Publishing a new app release does not rebuild this page by itself.
+ * The deploy workflow also runs on a schedule so it catches up, and can be
  * kicked manually from the Actions tab.
  */
 

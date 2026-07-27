@@ -77,7 +77,12 @@ import Mark from "./Mark.astro";
             >
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium text-ink" data-trial-title></p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="min-w-0 truncate text-sm font-medium text-ink" data-trial-title></p>
+                    {/* Tag chips use the chain view's treatment, since that is
+                        where the app surfaces tags. */}
+                    <span class="flex shrink-0 items-center gap-1" data-trial-tags></span>
+                  </div>
                   <p class="truncate text-xs text-ink-dim" data-trial-when></p>
                   <p class="hidden truncate text-xs text-ink-mute" data-trial-tag>
                     ↻ <span data-trial-tag-text></span>
@@ -160,6 +165,7 @@ import Mark from "./Mark.astro";
               <p class="mt-1 text-sm text-ink">
                 <strong>{preset.title}</strong>, {preset.when}
                 {preset.tag ? ` · ${preset.tag}` : ""}
+                {preset.tags?.length ? ` · #${preset.tags.join(" #")}` : ""}
               </p>
             </li>
           ))
@@ -228,6 +234,7 @@ import Mark from "./Mark.astro";
 
 <script>
   import { PRESETS } from "../data/presets";
+  import { tagColor } from "../lib/tag-color";
 
   const root = document.querySelector<HTMLElement>("[data-trial]");
 
@@ -239,6 +246,7 @@ import Mark from "./Mark.astro";
     const whenEl = root.querySelector<HTMLElement>("[data-trial-when]")!;
     const tagEl = root.querySelector<HTMLElement>("[data-trial-tag]")!;
     const tagTextEl = root.querySelector<HTMLElement>("[data-trial-tag-text]")!;
+    const tagsEl = root.querySelector<HTMLElement>("[data-trial-tags]")!;
     const toggleEl = root.querySelector<HTMLButtonElement>("[data-trial-toggle]")!;
     const toggleLabel = root.querySelector<HTMLElement>("[data-trial-toggle-label]")!;
     const iconPause = root.querySelector<HTMLElement>("[data-trial-icon-pause]")!;
@@ -282,6 +290,18 @@ import Mark from "./Mark.astro";
       } else {
         tagEl.classList.add("hidden");
       }
+
+      // textContent, never innerHTML: the label is data, and building markup
+      // from it would be an injection path if these ever stop being literals.
+      tagsEl.replaceChildren();
+      (preset.tags ?? []).forEach((tag) => {
+        const chip = document.createElement("span");
+        chip.className = "rounded px-1.5 py-0.5 text-[10px] leading-none";
+        chip.style.color = tagColor(tag);
+        chip.style.background = "var(--lin-elevated)";
+        chip.textContent = tag;
+        tagsEl.appendChild(chip);
+      });
       dots.forEach((dot, d) =>
         dot.setAttribute("aria-selected", d === i ? "true" : "false"),
       );

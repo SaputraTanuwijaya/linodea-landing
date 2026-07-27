@@ -30,8 +30,17 @@ export interface Preset {
    * that shape; do not invent a tidier one.
    */
   when: string;
-  /** Optional extra tag, e.g. recurrence. */
+  /** Optional recurrence description, rendered on its own line. */
   tag?: string;
+  /**
+   * User-authored `#tags` the parser lifted out of the input.
+   *
+   * Per `packages/parser/README.md`: normalized to lowercase with the `#`
+   * stripped, the character after `#` must be a letter, capped at 5 per
+   * reminder, and never fuzzy-matched. The tokens are removed from the title,
+   * which is the visible effect worth showing.
+   */
+  tags?: string[];
 }
 
 export const REFERENCE_TIME = "Sunday 26 July 2026, 09:00 (WIB)";
@@ -61,5 +70,15 @@ export const PRESETS: Preset[] = [
     lang: "ID",
     title: "bayar listrik",
     when: "Aug 17, 2026, 8:00 AM",
+  },
+  {
+    // Verbatim from the app's own rotating capture placeholder. The source
+    // notes those placeholders are "the only discovery path for #tag", so
+    // showing it here is worth the slot.
+    input: "besok jam 2 siang rapat tim #kerja",
+    lang: "ID",
+    title: "rapat tim",
+    when: "Jul 27, 2026, 2:00 PM",
+    tags: ["kerja"],
   },
 ];

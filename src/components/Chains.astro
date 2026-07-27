@@ -73,13 +73,28 @@ const points = [
         }
       </dl>
 
+      {/* The panel beside this shows tag headings, so the page has to say
+          where a tag comes from. Nothing else on the site explains `#`, and
+          the app's own source notes the capture placeholders are its only
+          discovery path. */}
       <p
-        class="reveal mt-8 text-sm text-ink-mute"
+        class="reveal mt-8 text-sm leading-relaxed text-ink-mute"
         style="--reveal-delay: 360ms"
       >
-        Build one with <code class="font-mono text-ink-dim">/link</code>, or let
-        a phrase like <span class="text-ink-dim">"30m before"</span> create the
-        prep step for you.
+        Group them by typing a tag:{" "}
+        <code class="font-mono text-ink-dim">rapat tim #kerja</code> files the
+        reminder under <span class="text-ink-dim">kerja</span> and keeps the tag
+        out of the title. Up to five per reminder, in either language, and never
+        guessed for you.
+      </p>
+
+      <p
+        class="reveal mt-3 text-sm leading-relaxed text-ink-mute"
+        style="--reveal-delay: 400ms"
+      >
+        Chain them with <code class="font-mono text-ink-dim">/link</code>, or
+        let a phrase like <span class="text-ink-dim">"30m before"</span> create
+        the prep step for you.
       </p>
     </div>
 

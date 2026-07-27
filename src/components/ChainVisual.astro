@@ -33,29 +33,8 @@ function elbow(parentX: number, parentY: number, childX: number, childY: number)
   return `M ${parentX} ${parentY} L ${parentX} ${approach} Q ${parentX} ${childY} ${parentX + 10} ${childY} L ${childX - 8} ${childY}`;
 }
 
-// --- tag colours (verbatim from shared/config/tags.ts) --------------------
-const TAG_PALETTE = [
-  "var(--lin-tag-1)",
-  "var(--lin-tag-2)",
-  "var(--lin-tag-3)",
-  "var(--lin-tag-4)",
-  "var(--lin-tag-5)",
-  "var(--lin-tag-6)",
-];
-const UNTAGGED_COLOR = "var(--lin-tag-none)";
-
-/** FNV-1a, 32-bit, same hash the app uses, so colours match. */
-function hashTag(tag: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < tag.length; i += 1) {
-    hash ^= tag.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
-}
-
-const tagColor = (tag?: string) =>
-  tag ? TAG_PALETTE[hashTag(tag) % TAG_PALETTE.length] : UNTAGGED_COLOR;
+// Shared with the mini-trial so a tag is the same colour in both places.
+import { tagColor } from "../lib/tag-color";
 
 // --- sample data ----------------------------------------------------------
 interface DemoNode {
