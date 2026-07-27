@@ -17,7 +17,10 @@ const badges = [
 ];
 ---
 
-<section id="top" class="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+{/* Top padding is deliberately much smaller than the bottom: the sticky header
+    already supplies visual separation, so a large pt just pushes the headline
+    below the fold for no benefit. */}
+<section id="top" class="relative overflow-hidden pt-6 pb-20 sm:pt-12 sm:pb-28">
   <!-- ambient brand glow -->
   <div
     class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[32rem] w-[64rem] -translate-x-1/2 opacity-[0.18] blur-3xl"

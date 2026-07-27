@@ -56,47 +56,25 @@ const release = await getRelease();
       </div>
     </div>
 
-    {/* SmartScreen coaching, deliberately prominent, not buried in an FAQ. */}
-    <div
-      class="reveal mx-auto mt-12 max-w-2xl rounded-2xl border p-6"
-      style="--reveal-delay: 120ms; border-color: color-mix(in srgb, var(--lin-warning) 40%, transparent); background: color-mix(in srgb, var(--lin-warning) 8%, transparent);"
+    {/*
+      Kept deliberately low-key: a plain note, no warning colours, no icon, no
+      link. Dressing this as an alert makes an ordinary unsigned-installer
+      prompt look like a security incident, and pressing the reader to go and
+      verify the source reads as protesting too much. State the fact, give the
+      two clicks, mention it can be checked, move on.
+    */}
+    <p
+      class="reveal mx-auto mt-10 max-w-xl text-center text-sm leading-relaxed text-ink-mute"
+      style="--reveal-delay: 120ms"
     >
-      <div class="flex gap-4">
-        <svg
-          class="size-5 shrink-0 text-warning"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 9v4M12 17h.01"></path>
-          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
-        </svg>
-        <div class="min-w-0">
-          <h3 class="text-base font-semibold text-ink">
-            A note on the Windows warning
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
-            Linodea isn't code-signed yet, so Windows may show
-            <em class="not-italic font-medium text-ink">"Windows protected your PC."</em>
-            Click <strong class="font-semibold text-ink">More info</strong> →
-            <strong class="font-semibold text-ink">Run anyway</strong>.
-          </p>
-          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
-            It's safe, and because the
-            <a
-              href={LINKS.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-accent underline underline-offset-4">full source is public</a
-            >, you can verify exactly what you're running, or build it yourself.
-          </p>
-        </div>
-      </div>
-    </div>
+      {/* Explicit {" "} at every line break: Astro trims whitespace around
+          elements, so without these the words run together. */}
+      Linodea isn't code-signed yet, so Windows may show{" "}
+      <span class="text-ink-dim">"Windows protected your PC."</span>{" "}
+      Choose <span class="text-ink-dim">More info</span>, then{" "}
+      <span class="text-ink-dim">Run anyway</span>. The source is public, so
+      the build is there to check if you ever want to.
+    </p>
 
     <p class="reveal mt-6 text-center text-sm text-ink-mute" style="--reveal-delay: 180ms">
       <a
