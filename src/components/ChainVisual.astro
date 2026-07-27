@@ -1,15 +1,21 @@
 ---
 /**
- * A faithful static recreation of the app's chain view.
- *
- * Rendered by `Chains.astro`. Takes no props.
+ * A faithful static recreation of the app's chain view, in both UI languages.
  *
  * Ported from `apps/desktop/src/pages/chain/ChainPage.tsx` — same layout
- * constants (ROW_H / BASE_X / INDENT), same `elbow()` path math, same
+ * constants (ROW_H / BASE_X / INDENT), same `elbow()` path maths, same
  * flattening rule (children earlier than their parent render ABOVE it as
- * preps, later ones BELOW as follow-ups), and the same category colors.
- * Keeping the algorithm rather than hand-drawing the result means this stays
- * accurate: it is the product's own geometry, driven by sample data.
+ * preps, later ones BELOW as follow-ups).
+ *
+ * TAGS, NOT CATEGORIES. The app moved off six fixed auto-guessed categories to
+ * open-ended user-authored tags (app commit "major update to categorization").
+ * Sections are therefore grouped by `tags[0]`, the header prints the tag
+ * verbatim, secondary tags render as chips after the title, and colours come
+ * from `tagColor()` — an FNV-1a hash into a six-slot palette, reproduced here
+ * exactly so a given tag gets the same colour as it would in the app.
+ *
+ * Both language variants are rendered server-side and toggled with CSS, so
+ * switching costs no request and works before any JavaScript loads.
  *
  * Sample data only — no live parser, no app code imported.
  */
@@ -22,98 +28,183 @@ const INDENT = 26;
 const laneX = (depth: number) => BASE_X + depth * INDENT;
 const rowY = (index: number) => index * ROW_H + ROW_H / 2;
 
-/** From the parent's lane, run vertically toward the child's row (down for a
- * follow-up, up for a prep) then round into the child's lane. */
 function elbow(parentX: number, parentY: number, childX: number, childY: number): string {
   const approach = childY >= parentY ? childY - 10 : childY + 10;
   return `M ${parentX} ${parentY} L ${parentX} ${approach} Q ${parentX} ${childY} ${parentX + 10} ${childY} L ${childX - 8} ${childY}`;
 }
 
+// --- tag colours (verbatim from shared/config/tags.ts) --------------------
+const TAG_PALETTE = [
+  "var(--lin-tag-1)",
+  "var(--lin-tag-2)",
+  "var(--lin-tag-3)",
+  "var(--lin-tag-4)",
+  "var(--lin-tag-5)",
+  "var(--lin-tag-6)",
+];
+const UNTAGGED_COLOR = "var(--lin-tag-none)";
+
+/** FNV-1a, 32-bit — same hash the app uses, so colours match. */
+function hashTag(tag: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < tag.length; i += 1) {
+    hash ^= tag.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+const tagColor = (tag?: string) =>
+  tag ? TAG_PALETTE[hashTag(tag) % TAG_PALETTE.length] : UNTAGGED_COLOR;
+
 // --- sample data ----------------------------------------------------------
 interface DemoNode {
   title: string;
-  /** ISO, used for ordering exactly as the app orders by effective time. */
   at: string;
-  /** Pre-formatted for display, matching the app's `formatDateTime`. */
   display: string;
-  /** Year dropped — shown on narrow screens so titles keep their room. */
   displayShort: string;
+  /** First tag groups the section; the rest render as chips on the row. */
+  tags?: string[];
   done?: boolean;
+  recurrence?: string;
   children?: DemoNode[];
 }
 
-interface Section {
+interface Variant {
+  lang: "en" | "id";
   label: string;
-  color: string;
+  /** Panel header — `strings.chain.queued`. */
+  heading: string;
+  /** `strings.chain.clear`. */
+  clear: string;
+  /** `strings.chain.untagged`. */
+  untagged: string;
   roots: DemoNode[];
 }
 
-const sections: Section[] = [
+const variants: Variant[] = [
   {
-    label: "Personal",
-    color: "var(--lin-cat-personal)",
+    lang: "en",
+    label: "English",
+    heading: "Chains",
+    clear: "Clear completed",
+    untagged: "Untagged",
     roots: [
       {
         title: "flight to Jakarta",
         at: "2026-07-27T09:00",
         display: "Jul 27, 2026, 9:00 AM",
-            displayShort: "Jul 27, 9:00 AM",
+        displayShort: "Jul 27, 9:00 AM",
+        tags: ["travel"],
         children: [
           {
             title: "print boarding pass",
             at: "2026-07-27T07:30",
             display: "Jul 27, 2026, 7:30 AM",
             displayShort: "Jul 27, 7:30 AM",
+            tags: ["travel"],
           },
           {
             title: "check in to hotel",
             at: "2026-07-27T11:30",
             display: "Jul 27, 2026, 11:30 AM",
             displayShort: "Jul 27, 11:30 AM",
+            tags: ["travel", "hotel"],
             children: [
               {
                 title: "confirm meeting address",
                 at: "2026-07-27T12:00",
                 display: "Jul 27, 2026, 12:00 PM",
-            displayShort: "Jul 27, 12:00 PM",
+                displayShort: "Jul 27, 12:00 PM",
+                tags: ["travel"],
               },
             ],
           },
         ],
       },
+      {
+        title: "pay electricity bill",
+        at: "2026-07-26T08:00",
+        display: "Jul 26, 2026, 8:00 AM",
+        displayShort: "Jul 26, 8:00 AM",
+        done: true,
+      },
+      {
+        title: "team meeting",
+        at: "2026-07-28T15:00",
+        display: "Jul 28, 2026, 3:00 PM",
+        displayShort: "Jul 28, 3:00 PM",
+      },
     ],
   },
   {
-    label: "Uncategorized",
-    color: "var(--lin-cat-uncategorized)",
+    lang: "id",
+    label: "Indonesia",
+    heading: "Rantai",
+    clear: "Bersihkan selesai",
+    untagged: "Tanpa tag",
     roots: [
+      {
+        title: "terbang ke Jakarta",
+        at: "2026-07-27T09:00",
+        display: "27 Jul 2026, 09.00",
+        displayShort: "27 Jul, 09.00",
+        tags: ["jalan"],
+        children: [
+          {
+            title: "cetak boarding pass",
+            at: "2026-07-27T07:30",
+            display: "27 Jul 2026, 07.30",
+            displayShort: "27 Jul, 07.30",
+            tags: ["jalan"],
+          },
+          {
+            title: "check in hotel",
+            at: "2026-07-27T11:30",
+            display: "27 Jul 2026, 11.30",
+            displayShort: "27 Jul, 11.30",
+            tags: ["jalan", "hotel"],
+            children: [
+              {
+                title: "konfirmasi alamat meeting",
+                at: "2026-07-27T12:00",
+                display: "27 Jul 2026, 12.00",
+                displayShort: "27 Jul, 12.00",
+                tags: ["jalan"],
+              },
+            ],
+          },
+        ],
+      },
       {
         title: "bayar listrik",
         at: "2026-07-26T08:00",
-        display: "Jul 26, 2026, 8:00 AM",
-            displayShort: "Jul 26, 8:00 AM",
+        display: "26 Jul 2026, 08.00",
+        displayShort: "26 Jul, 08.00",
         done: true,
       },
       {
         title: "meeting bareng tim",
         at: "2026-07-28T15:00",
-        display: "Jul 28, 2026, 3:00 PM",
-            displayShort: "Jul 28, 3:00 PM",
+        display: "28 Jul 2026, 15.00",
+        displayShort: "28 Jul, 15.00",
       },
     ],
   },
 ];
 
-// --- flatten (same two-pass rule as the app) ------------------------------
+// --- flatten + section assembly (same rules as the app) -------------------
 interface FlatRow {
   node: DemoNode;
   depth: number;
   parentIndex: number | null;
 }
 
+const keyOf = (n: DemoNode) => `${n.title}@${n.at}`;
+const primaryTag = (n: DemoNode) => n.tags?.[0];
+
 function flatten(roots: DemoNode[]): FlatRow[] {
   const ordered: Array<{ node: DemoNode; depth: number; parentKey: string | null }> = [];
-  const keyOf = (n: DemoNode) => `${n.title}@${n.at}`;
 
   const walk = (node: DemoNode, depth: number, parentKey: string | null) => {
     const kids = [...(node.children ?? [])].sort((a, b) => a.at.localeCompare(b.at));
@@ -137,111 +228,190 @@ function flatten(roots: DemoNode[]): FlatRow[] {
   }));
 }
 
-const rendered = sections.map((section) => {
-  const rows = flatten(section.roots);
-  const height = rows.length * ROW_H;
+function build(variant: Variant) {
+  // Group roots by their first tag, untagged last — as the app buckets them.
+  const groups = new Map<string, DemoNode[]>();
+  variant.roots.forEach((root) => {
+    const key = primaryTag(root) ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), root]);
+  });
 
-  const rootIndexes = rows
-    .map((row, i) => (row.parentIndex === null ? i : -1))
-    .filter((i) => i >= 0);
+  const sections = [...groups.entries()]
+    .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
+    .map(([tag, roots]) => {
+      const rows = flatten(roots);
+      const color = tagColor(tag || undefined);
+      const rootIndexes = rows
+        .map((row, i) => (row.parentIndex === null ? i : -1))
+        .filter((i) => i >= 0);
 
-  const trunk =
-    rootIndexes.length > 1
-      ? `M ${laneX(0)} ${rowY(rootIndexes[0])} L ${laneX(0)} ${rowY(rootIndexes[rootIndexes.length - 1])}`
-      : null;
+      return {
+        label: tag || variant.untagged,
+        color,
+        rows,
+        height: rows.length * ROW_H,
+        trunk:
+          rootIndexes.length > 1
+            ? `M ${laneX(0)} ${rowY(rootIndexes[0])} L ${laneX(0)} ${rowY(rootIndexes[rootIndexes.length - 1])}`
+            : null,
+        hooks: rows
+          .map((row, i) =>
+            row.parentIndex === null
+              ? null
+              : elbow(laneX(row.depth - 1), rowY(row.parentIndex), laneX(row.depth), rowY(i)),
+          )
+          .filter((p): p is string => p !== null),
+        gutterWidth: laneX(rows.reduce((m, r) => Math.max(m, r.depth), 0)) + 24,
+      };
+    });
 
-  const hooks = rows
-    .map((row, i) =>
-      row.parentIndex === null
-        ? null
-        : elbow(laneX(row.depth - 1), rowY(row.parentIndex), laneX(row.depth), rowY(i)),
-    )
-    .filter((p): p is string => p !== null);
+  const countDone = (nodes: DemoNode[]): number =>
+    nodes.reduce((acc, n) => acc + (n.done ? 1 : 0) + countDone(n.children ?? []), 0);
 
-  const maxDepth = rows.reduce((m, r) => Math.max(m, r.depth), 0);
-  return { ...section, rows, height, trunk, hooks, gutterWidth: laneX(maxDepth) + 24 };
-});
+  return { ...variant, sections, doneCount: countDone(variant.roots) };
+}
 
-const doneCount = sections
-  .flatMap((s) => s.roots)
-  .reduce(function count(acc: number, n: DemoNode): number {
-    return (n.done ? 1 : 0) + (n.children ?? []).reduce(count, acc);
-  }, 0);
+const rendered = variants.map(build);
 ---
 
-<div
-  class="w-full rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20"
-  role="img"
-  aria-label="Linodea's chain view: a Personal chain where 'print boarding pass' is a prep step above 'flight to Jakarta', followed by 'check in to hotel' and a nested 'confirm meeting address'; plus two uncategorized reminders, one completed."
->
-  <header class="mb-2 flex items-center justify-between px-1">
-    <p class="text-xs font-semibold uppercase tracking-wider text-ink-dim">Chains</p>
+<div class="w-full" data-chain>
+  {/* Language switch — the app ships English and Indonesian UI, so the chain
+      view is shown in both rather than asserting bilingualism in prose. */}
+  <div
+    class="mb-3 inline-flex rounded-lg border border-line bg-surface p-0.5"
+    role="tablist"
+    aria-label="Chain view language"
+  >
     {
-      doneCount > 0 && (
-        <span class="rounded-md px-2 py-0.5 text-xs text-ink-mute">
-          Clear completed ({doneCount})
-        </span>
-      )
-    }
-  </header>
-
-  <div class="space-y-3">
-    {
-      rendered.map((section) => (
-        <div>
-          <p
-            class="mb-1 px-1 text-xs font-semibold uppercase tracking-wider"
-            style={`color: ${section.color}`}
-          >
-            {section.label}
-          </p>
-
-          <div class="relative" style={`height: ${section.height}px`}>
-            <svg
-              class="absolute left-0 top-0 overflow-visible"
-              height={section.height}
-              width={section.gutterWidth}
-              style="z-index: 0; pointer-events: none;"
-              aria-hidden="true"
-            >
-              <g
-                fill="none"
-                stroke={section.color}
-                stroke-linecap="round"
-                stroke-width="2"
-              >
-                {section.trunk && <path d={section.trunk} />}
-                {section.hooks.map((d) => (
-                  <path d={d} />
-                ))}
-              </g>
-            </svg>
-
-            {section.rows.map((row) => (
-              <div
-                class="relative flex items-center"
-                style={`height: ${ROW_H}px; z-index: 1; padding-left: ${row.depth * INDENT}px;`}
-              >
-                <span
-                  class="flex-none rounded-full"
-                  style={`width: 12px; height: 12px; margin-left: 6px; background: ${section.color}; box-shadow: 0 0 0 3px var(--lin-surface);`}
-                />
-                <span
-                  class={`ml-2.5 min-w-0 flex-1 truncate text-sm ${
-                    row.node.done ? "text-ink-mute line-through" : "text-ink"
-                  }`}
-                >
-                  {row.node.title}
-                </span>
-                <span class="ml-3 flex-none whitespace-nowrap text-xs text-ink-dim">
-                  <span class="hidden sm:inline">{row.node.display}</span>
-                  <span class="sm:hidden">{row.node.displayShort}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+      rendered.map((variant, i) => (
+        <button
+          type="button"
+          class="chain-lang rounded-md px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors"
+          data-chain-lang={variant.lang}
+          role="tab"
+          aria-selected={i === 0 ? "true" : "false"}
+        >
+          {variant.label}
+        </button>
       ))
     }
   </div>
+
+  {
+    rendered.map((variant, vi) => (
+      <div
+        class="chain-panel rounded-2xl border border-line bg-surface px-4 py-3 shadow-2xl shadow-black/20"
+        data-chain-panel={variant.lang}
+        hidden={vi !== 0}
+        role="img"
+        aria-label={
+          variant.lang === "en"
+            ? "Linodea's chain view in English: a travel chain where printing a boarding pass is a prep step above the flight, followed by hotel check-in and a nested address confirmation, plus two untagged reminders."
+            : "Tampilan rantai Linodea dalam bahasa Indonesia."
+        }
+      >
+        <header class="mb-2 flex items-center justify-between px-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-ink-dim">
+            {variant.heading}
+          </p>
+          {variant.doneCount > 0 && (
+            <span class="rounded-md px-2 py-0.5 text-xs text-ink-mute">
+              {variant.clear} ({variant.doneCount})
+            </span>
+          )}
+        </header>
+
+        <div class="space-y-3">
+          {variant.sections.map((section) => (
+            <div>
+              <p
+                class="mb-1 px-1 text-xs font-semibold uppercase tracking-wider"
+                style={`color: ${section.color}`}
+              >
+                {section.label}
+              </p>
+
+              <div class="relative" style={`height: ${section.height}px`}>
+                <svg
+                  class="absolute left-0 top-0 overflow-visible"
+                  height={section.height}
+                  width={section.gutterWidth}
+                  style="z-index: 0; pointer-events: none;"
+                  aria-hidden="true"
+                >
+                  <g fill="none" stroke={section.color} stroke-linecap="round" stroke-width="2">
+                    {section.trunk && <path d={section.trunk} />}
+                    {section.hooks.map((d) => (
+                      <path d={d} />
+                    ))}
+                  </g>
+                </svg>
+
+                {section.rows.map((row) => (
+                  <div
+                    class="relative flex items-center"
+                    style={`height: ${ROW_H}px; z-index: 1; padding-left: ${row.depth * INDENT}px;`}
+                  >
+                    <span
+                      class="flex-none rounded-full"
+                      style={`width: 12px; height: 12px; margin-left: 6px; background: ${tagColor(primaryTag(row.node))}; box-shadow: 0 0 0 3px var(--lin-surface);`}
+                    />
+                    <span
+                      class={`ml-2.5 min-w-0 truncate text-sm ${
+                        row.node.done ? "text-ink-mute line-through" : "text-ink"
+                      }`}
+                    >
+                      {row.node.title}
+                    </span>
+
+                    {/* Secondary tags only — the primary one is the section header. */}
+                    {(row.node.tags ?? []).slice(1).map((tag) => (
+                      <span
+                        class="ml-1.5 flex-none rounded px-1.5 py-0.5 text-[10px] leading-none"
+                        style={`color: ${tagColor(tag)}; background: var(--lin-elevated);`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+
+                    <span class="ml-3 flex-1 whitespace-nowrap text-right text-xs text-ink-dim">
+                      <span class="hidden sm:inline">{row.node.display}</span>
+                      <span class="sm:hidden">{row.node.displayShort}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))
+  }
 </div>
+
+<style>
+  .chain-lang[aria-selected="true"] {
+    background: var(--lin-elevated);
+    color: var(--lin-ink);
+  }
+</style>
+
+<script>
+  // Both panels are already in the DOM; switching only flips `hidden`.
+  document.querySelectorAll<HTMLElement>("[data-chain]").forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-chain-lang]")];
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const lang = button.dataset.chainLang;
+        buttons.forEach((b) =>
+          b.setAttribute("aria-selected", String(b.dataset.chainLang === lang)),
+        );
+        root
+          .querySelectorAll<HTMLElement>("[data-chain-panel]")
+          .forEach((panel) => {
+            panel.hidden = panel.dataset.chainPanel !== lang;
+          });
+      });
+    });
+  });
+</script>
