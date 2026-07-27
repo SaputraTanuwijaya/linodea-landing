@@ -25,9 +25,13 @@ import Mark from "./Mark.astro";
       <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
         Type it the way you'd <span class="brand-text">say it</span>
       </h2>
+      {/* Careful with this claim: the app DOES have a dropdown — the slash
+          palette. What it has no need for is calendar pickers and forms. */}
       <p class="mt-4 text-lg leading-relaxed text-ink-dim">
-        No date pickers, no dropdowns. Linodea reads plain English and
-        Indonesian on-device, and shows you what it understood before it saves.
+        No calendar pickers, no forms to fill in. Linodea reads plain English
+        and Indonesian on-device, and shows you what it understood before it
+        saves. Slash commands like <code class="font-mono text-ink">/countdown</code>
+        are there when you want them.
       </p>
     </div>
 
@@ -58,49 +62,35 @@ import Mark from "./Mark.astro";
 
           <!-- parsed result -->
           <div class="mt-4 min-h-[5.5rem]">
+            {/*
+              A reminder row exactly as the app's list renders it (see
+              `pages/list/ListPage.tsx`): title, then the time as a muted line
+              beneath it, then recurrence as a third line prefixed with ↻.
+
+              The row actions are rendered as spans, not buttons — this is an
+              illustration of the app's UI, and a real <button> that does
+              nothing would be a broken affordance and a keyboard trap.
+            */}
             <div
-              class="trial-result rounded-xl border border-line bg-elevated/60 px-4 py-3.5"
+              class="trial-result rounded-xl border border-line bg-elevated/60 px-4 py-3"
               data-trial-result
             >
-              <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                  <p class="text-[0.7rem] font-semibold uppercase tracking-wider text-ink-mute">
-                    Reminder
-                  </p>
-                  <p
-                    class="mt-1 truncate text-base font-semibold text-ink"
-                    data-trial-title
-                  >
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-medium text-ink" data-trial-title></p>
+                  <p class="truncate text-xs text-ink-dim" data-trial-when></p>
+                  <p class="hidden truncate text-xs text-ink-mute" data-trial-tag>
+                    ↻ <span data-trial-tag-text></span>
                   </p>
                 </div>
-                <span
-                  class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium"
-                  style="background: var(--lin-accent-soft); color: var(--lin-accent);"
-                  data-trial-when
-                >
-                </span>
+
+                <div class="flex shrink-0 items-center gap-2" aria-hidden="true">
+                  {["Done", "Snooze", "Edit"].map((label) => (
+                    <span class="row-btn">{label}</span>
+                  ))}
+                  <span class="row-btn row-btn--danger">Delete</span>
+                </div>
               </div>
-              <p
-                class="mt-2 hidden items-center gap-1.5 text-xs text-ink-dim"
-                data-trial-tag
-              >
-                <svg
-                  class="size-3.5 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M17 2l4 4-4 4"></path>
-                  <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
-                  <path d="M7 22l-4-4 4-4"></path>
-                  <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
-                </svg>
-                <span data-trial-tag-text></span>
-              </p>
             </div>
           </div>
 
@@ -211,6 +201,24 @@ import Mark from "./Mark.astro";
     background: var(--lin-accent);
   }
 
+  /* Mirrors the app's RowButton: h-7, rounded-md, hairline border, xs text. */
+  .row-btn {
+    display: inline-flex;
+    height: 1.75rem;
+    flex: none;
+    align-items: center;
+    border-radius: 0.375rem;
+    border: 1px solid var(--lin-line);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--lin-ink);
+  }
+
+  .row-btn--danger {
+    color: var(--lin-danger);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .trial-caret {
       animation: none;
@@ -271,10 +279,8 @@ import Mark from "./Mark.astro";
       if (preset.tag) {
         tagTextEl.textContent = preset.tag;
         tagEl.classList.remove("hidden");
-        tagEl.classList.add("flex");
       } else {
         tagEl.classList.add("hidden");
-        tagEl.classList.remove("flex");
       }
       dots.forEach((dot, d) =>
         dot.setAttribute("aria-selected", d === i ? "true" : "false"),

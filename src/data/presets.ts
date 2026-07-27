@@ -21,7 +21,14 @@ export interface Preset {
   lang: "EN" | "ID";
   /** Parsed reminder title. */
   title: string;
-  /** Parsed due time, formatted as the app formats it. */
+  /**
+   * Parsed due time, written exactly as the app renders it.
+   *
+   * The app formats with `Intl.DateTimeFormat(undefined, { dateStyle:
+   * "medium", timeStyle: "short" })` (see `shared/lib/datetime.ts`), which in
+   * en-US gives "Aug 17, 2026, 8:00 AM" — no weekday, 12-hour clock. Match
+   * that shape; do not invent a tidier one.
+   */
   when: string;
   /** Optional extra tag, e.g. recurrence. */
   tag?: string;
@@ -34,25 +41,25 @@ export const PRESETS: Preset[] = [
     input: "besok jam 7 pagi kirim laporan",
     lang: "ID",
     title: "kirim laporan",
-    when: "Mon 27 Jul 2026, 07:00",
+    when: "Jul 27, 2026, 7:00 AM",
   },
   {
     input: "in 30m coffee break",
     lang: "EN",
     title: "coffee break",
-    when: "today, 09:30",
+    when: "Jul 26, 2026, 9:30 AM",
   },
   {
     input: "every monday 8am standup",
     lang: "EN",
     title: "standup",
-    when: "Mon 27 Jul, 08:00",
+    when: "Jul 27, 2026, 8:00 AM",
     tag: "every Monday",
   },
   {
     input: "tanggal 17 jam 8 bayar listrik",
     lang: "ID",
     title: "bayar listrik",
-    when: "Mon 17 Aug 2026, 08:00",
+    when: "Aug 17, 2026, 8:00 AM",
   },
 ];

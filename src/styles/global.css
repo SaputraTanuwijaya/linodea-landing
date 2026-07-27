@@ -33,6 +33,7 @@
 
   --lin-warning: rgb(251 191 36);
   --lin-success: rgb(74 222 128);
+  --lin-danger: rgb(252 165 165);
 
   /* Category colors — copied from the app's App.css so the chain view on this
      page renders in exactly the hues a user sees in the product. */
@@ -63,6 +64,7 @@
 
   --lin-warning: rgb(180 83 9);
   --lin-success: rgb(22 163 74);
+  --lin-danger: rgb(190 18 60);
 
   /* Darker shades for contrast on the light surface — again matching the app. */
   --lin-cat-university: rgb(37 99 235);
@@ -110,6 +112,7 @@
   --color-accent-soft: var(--lin-accent-soft);
   --color-warning: var(--lin-warning);
   --color-success: var(--lin-success);
+  --color-danger: var(--lin-danger);
 
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
