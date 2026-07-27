@@ -1,0 +1,91 @@
+---
+/**
+ * The core loop, stated as four beats: shortcut, type, Enter, gone.
+ *
+ * This is the app's own `shortcut -> type reminder -> Enter -> gone` flow from
+ * the README, rendered literally. It sits directly under the hero because the
+ * speed claim is the product's whole promise, and a visitor should be able to
+ * grasp it without reading a paragraph.
+ */
+import { SITE } from "../data/site";
+
+const steps = [
+  { kind: "keys", label: SITE.shortcut, caption: "Anywhere, any app" },
+  { kind: "type", label: "besok jam 7 pagi kirim laporan", caption: "English or Indonesian" },
+  { kind: "keys", label: "Enter", caption: "Saved locally" },
+  { kind: "done", label: "Back to work", caption: "Under 5 seconds" },
+] as const;
+---
+
+<section class="border-y border-line-soft bg-surface/40 py-10 sm:py-12">
+  <div class="section-shell">
+    <ol
+      class="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center lg:gap-2"
+    >
+      {
+        steps.map((step, i) => (
+          <>
+            <li
+              class="reveal flex min-w-0 flex-1 flex-col gap-1.5"
+              style={`--reveal-delay: ${i * 80}ms`}
+            >
+              <div class="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
+                {step.kind === "keys" && (
+                  <kbd class="whitespace-nowrap rounded-md border border-line bg-elevated px-2 py-1 font-mono text-xs font-medium text-ink">
+                    {step.label}
+                  </kbd>
+                )}
+
+                {step.kind === "type" && (
+                  <span class="min-w-0 truncate font-mono text-xs text-ink-dim">
+                    <span class="text-ink-mute">&gt;</span> {step.label}
+                  </span>
+                )}
+
+                {step.kind === "done" && (
+                  <span class="flex items-center gap-2 text-sm font-medium text-ink">
+                    <svg
+                      class="size-4 shrink-0 text-accent"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m20 6-11 11-5-5" />
+                    </svg>
+                    {step.label}
+                  </span>
+                )}
+              </div>
+              <p class="px-1 text-xs text-ink-mute">{step.caption}</p>
+            </li>
+
+            {i < steps.length - 1 && (
+              <li
+                class="reveal flex shrink-0 justify-center text-ink-mute lg:pb-6"
+                style={`--reveal-delay: ${i * 80 + 40}ms`}
+                aria-hidden="true"
+              >
+                {/* Points down when stacked, right when in a row. */}
+                <svg
+                  class="size-4 rotate-90 lg:rotate-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M5 12h14m0 0-5-5m5 5-5 5" />
+                </svg>
+              </li>
+            )}
+          </>
+        ))
+      }
+    </ol>
+  </div>
+</section>

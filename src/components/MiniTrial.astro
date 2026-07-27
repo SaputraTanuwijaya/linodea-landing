@@ -1,0 +1,383 @@
+---
+/**
+ * The mini-trial: a self-typing preset demo.
+ *
+ * Cycles the curated examples in `src/data/presets.ts`, typing each into a
+ * faux capture bar and then revealing what Linodea's parser returns. The
+ * outputs are real parser results captured at a fixed reference time, so the
+ * demo matches the product without shipping any parser code.
+ *
+ * Deliberately a preset, not a live playground: the landing page shares no
+ * code with the app, and a curated set shows the parser at its best rather
+ * than inviting inputs it cannot handle.
+ *
+ * Every result is also rendered as static markup inside a <noscript>-friendly
+ * list below, so the content exists for search engines and for anyone whose
+ * JavaScript never runs.
+ */
+import { PRESETS, REFERENCE_TIME } from "../data/presets";
+import Mark from "./Mark.astro";
+---
+
+<section id="demo" class="py-20 sm:py-28">
+  <div class="section-shell">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        Type it the way you'd <span class="brand-text">say it</span>
+      </h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-dim">
+        No date pickers, no dropdowns. Linodea reads plain English and
+        Indonesian on-device, and shows you what it understood before it saves.
+      </p>
+    </div>
+
+    <div class="reveal mx-auto mt-12 max-w-3xl" style="--reveal-delay: 120ms">
+      <div
+        class="brand-ring rounded-2xl p-1 shadow-2xl shadow-black/25"
+        data-trial
+      >
+        <div class="rounded-xl bg-surface p-5 sm:p-7">
+          <!-- faux capture bar -->
+          <div
+            class="flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-3.5"
+          >
+            <Mark size={20} id="trial" strokeWidth={30} class="shrink-0" />
+            <p class="min-w-0 flex-1 truncate font-mono text-sm text-ink sm:text-base">
+              <span data-trial-typed></span><span
+                class="trial-caret text-accent"
+                aria-hidden="true">|</span
+              >
+            </p>
+            {/* Kept visible at every width: this badge is the proof that the
+                parser handles both languages, which is a headline claim. */}
+            <span
+              class="shrink-0 rounded-md border border-line bg-elevated px-1.5 py-1 text-[0.65rem] font-medium text-ink-dim sm:px-2 sm:text-[0.7rem]"
+              data-trial-lang>ID</span
+            >
+          </div>
+
+          <!-- parsed result -->
+          <div class="mt-4 min-h-[5.5rem]">
+            <div
+              class="trial-result rounded-xl border border-line bg-elevated/60 px-4 py-3.5"
+              data-trial-result
+            >
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <p class="text-[0.7rem] font-semibold uppercase tracking-wider text-ink-mute">
+                    Reminder
+                  </p>
+                  <p
+                    class="mt-1 truncate text-base font-semibold text-ink"
+                    data-trial-title
+                  >
+                  </p>
+                </div>
+                <span
+                  class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium"
+                  style="background: var(--lin-accent-soft); color: var(--lin-accent);"
+                  data-trial-when
+                >
+                </span>
+              </div>
+              <p
+                class="mt-2 hidden items-center gap-1.5 text-xs text-ink-dim"
+                data-trial-tag
+              >
+                <svg
+                  class="size-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M17 2l4 4-4 4"></path>
+                  <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+                  <path d="M7 22l-4-4 4-4"></path>
+                  <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span data-trial-tag-text></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- controls -->
+          <div class="mt-5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2" role="tablist" aria-label="Examples">
+              {
+                PRESETS.map((preset, i) => (
+                  <button
+                    type="button"
+                    class="trial-dot size-2.5 rounded-full bg-line transition-colors"
+                    data-trial-dot={i}
+                    role="tab"
+                    aria-label={`Example ${i + 1}: ${preset.input}`}
+                    aria-selected={i === 0 ? "true" : "false"}
+                  />
+                ))
+              }
+            </div>
+
+            <button
+              type="button"
+              class="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors hover:bg-elevated hover:text-ink"
+              data-trial-toggle
+              aria-label="Pause the demo"
+            >
+              <svg
+                class="size-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+                data-trial-icon-pause
+              >
+                <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+              </svg>
+              <svg
+                class="hidden size-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+                data-trial-icon-play
+              >
+                <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"></path>
+              </svg>
+              <span data-trial-toggle-label>Pause</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-center text-xs text-ink-mute">
+        Real output from Linodea's parser, captured at {REFERENCE_TIME}.
+      </p>
+    </div>
+
+    {/*
+      Static fallback. The animated demo above is progressive enhancement; this
+      list carries the same information for no-JS visitors and crawlers.
+    */}
+    <noscript>
+      <ul class="mx-auto mt-8 max-w-3xl space-y-2">
+        {
+          PRESETS.map((preset) => (
+            <li class="rounded-xl border border-line bg-surface px-4 py-3">
+              <p class="font-mono text-sm text-ink-dim">{preset.input}</p>
+              <p class="mt-1 text-sm text-ink">
+                <strong>{preset.title}</strong> — {preset.when}
+                {preset.tag ? ` · ${preset.tag}` : ""}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </noscript>
+  </div>
+</section>
+
+<style>
+  .trial-caret {
+    animation: trial-blink 1.1s step-end infinite;
+  }
+
+  @keyframes trial-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .trial-result {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity var(--anim-duration) var(--anim-ease),
+      transform var(--anim-duration) var(--anim-ease);
+  }
+
+  .trial-result.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .trial-dot[aria-selected="true"] {
+    background: var(--lin-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trial-caret {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { PRESETS } from "../data/presets";
+
+  const root = document.querySelector<HTMLElement>("[data-trial]");
+
+  if (root) {
+    const typedEl = root.querySelector<HTMLElement>("[data-trial-typed]")!;
+    const langEl = root.querySelector<HTMLElement>("[data-trial-lang]")!;
+    const resultEl = root.querySelector<HTMLElement>("[data-trial-result]")!;
+    const titleEl = root.querySelector<HTMLElement>("[data-trial-title]")!;
+    const whenEl = root.querySelector<HTMLElement>("[data-trial-when]")!;
+    const tagEl = root.querySelector<HTMLElement>("[data-trial-tag]")!;
+    const tagTextEl = root.querySelector<HTMLElement>("[data-trial-tag-text]")!;
+    const toggleEl = root.querySelector<HTMLButtonElement>("[data-trial-toggle]")!;
+    const toggleLabel = root.querySelector<HTMLElement>("[data-trial-toggle-label]")!;
+    const iconPause = root.querySelector<HTMLElement>("[data-trial-icon-pause]")!;
+    const iconPlay = root.querySelector<HTMLElement>("[data-trial-icon-play]")!;
+    const dots = [...root.querySelectorAll<HTMLElement>("[data-trial-dot]")];
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const TYPE_MS = 45; // per character
+    const HOLD_MS = 2200; // how long a finished result stays up
+    const CLEAR_MS = 400;
+
+    let index = 0;
+    let paused = false;
+    /** True only while the section is on screen — no work off-screen. */
+    let onScreen = false;
+    let timer: number | undefined;
+    /** Incremented on every (re)start so stale async loops exit. */
+    let runToken = 0;
+
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        timer = window.setTimeout(resolve, ms);
+      });
+
+    /** Resolves only once unpaused and on screen. */
+    async function waitUntilActive(token: number) {
+      while ((paused || !onScreen) && token === runToken) {
+        await wait(120);
+      }
+    }
+
+    function paint(i: number) {
+      const preset = PRESETS[i];
+      titleEl.textContent = preset.title;
+      whenEl.textContent = preset.when;
+      langEl.textContent = preset.lang;
+      if (preset.tag) {
+        tagTextEl.textContent = preset.tag;
+        tagEl.classList.remove("hidden");
+        tagEl.classList.add("flex");
+      } else {
+        tagEl.classList.add("hidden");
+        tagEl.classList.remove("flex");
+      }
+      dots.forEach((dot, d) =>
+        dot.setAttribute("aria-selected", d === i ? "true" : "false"),
+      );
+    }
+
+    async function play(token: number) {
+      while (token === runToken) {
+        const preset = PRESETS[index];
+        paint(index);
+
+        // Type in.
+        resultEl.classList.remove("is-shown");
+        typedEl.textContent = "";
+        for (let c = 0; c < preset.input.length; c++) {
+          await waitUntilActive(token);
+          if (token !== runToken) return;
+          typedEl.textContent = preset.input.slice(0, c + 1);
+          // Slight jitter so it reads as typing, not a machine.
+          await wait(TYPE_MS + Math.random() * 35);
+        }
+
+        // Reveal the parse.
+        await wait(260);
+        if (token !== runToken) return;
+        resultEl.classList.add("is-shown");
+
+        await waitUntilActive(token);
+        await wait(HOLD_MS);
+        if (token !== runToken) return;
+
+        resultEl.classList.remove("is-shown");
+        await wait(CLEAR_MS);
+
+        index = (index + 1) % PRESETS.length;
+      }
+    }
+
+    function setPaused(next: boolean) {
+      paused = next;
+      toggleLabel.textContent = next ? "Play" : "Pause";
+      toggleEl.setAttribute("aria-label", next ? "Play the demo" : "Pause the demo");
+      iconPause.classList.toggle("hidden", next);
+      iconPlay.classList.toggle("hidden", !next);
+    }
+
+    function jumpTo(i: number) {
+      runToken++;
+      index = i;
+      window.clearTimeout(timer);
+      const token = runToken;
+      setPaused(false);
+      void play(token);
+    }
+
+    toggleEl.addEventListener("click", () => setPaused(!paused));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => jumpTo(i)));
+
+    if (reduced) {
+      // No typing: show the first example complete and let the dots drive.
+      const preset = PRESETS[0];
+      paint(0);
+      typedEl.textContent = preset.input;
+      resultEl.classList.add("is-shown");
+      dots.forEach((dot, i) =>
+        dot.addEventListener("click", () => {
+          index = i;
+          paint(i);
+          typedEl.textContent = PRESETS[i].input;
+          resultEl.classList.add("is-shown");
+        }),
+      );
+      setPaused(true);
+      toggleEl.classList.add("hidden");
+    } else {
+      // Only animate while visible — a demo running off-screen is wasted
+      // battery. Visibility is computed from the element's own rect rather
+      // than trusting IntersectionObserver alone: if the observer never
+      // delivers, the capture bar would sit permanently empty, which looks
+      // broken. The rect check is synchronous and cannot silently no-op.
+      const inView = () => {
+        const box = root.getBoundingClientRect();
+        return box.top < window.innerHeight && box.bottom > 0;
+      };
+
+      onScreen = inView();
+
+      const refresh = () => {
+        onScreen = inView();
+      };
+      window.addEventListener("scroll", refresh, { passive: true });
+      window.addEventListener("resize", refresh, { passive: true });
+
+      // The observer is the efficient path; the listeners above are the
+      // guarantee. Both write the same flag, so they cannot disagree for long.
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(
+          (entries) => entries.forEach((e) => (onScreen = e.isIntersecting)),
+          { threshold: 0.25 },
+        ).observe(root);
+      }
+
+      void play(runToken);
+    }
+  }
+</script>
