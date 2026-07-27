@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+  # The build reads the app's latest GitHub release to fill in the version
+  # string and the direct installer link. Publishing a new release of the app
+  # does not rebuild this site by itself, so a daily run keeps it in step.
+  schedule:
+    - cron: "17 4 * * *"
+
+  # Lets you redeploy on demand from the Actions tab — useful right after
+  # shipping an app release instead of waiting for the schedule.
+  workflow_dispatch:
+
+# Read the repo, write the Pages deployment, mint the OIDC token Pages needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; queue instead. Don't cancel a run in progress —
+# a half-finished deploy is worse than a slightly stale one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install, build, upload
+        uses: withastro/action@v3
+        with:
+          node-version: 22
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
