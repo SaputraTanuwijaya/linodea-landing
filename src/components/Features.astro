@@ -20,7 +20,10 @@ const features = [
   },
   {
     title: "Keyboard all the way down",
-    body: "Slash commands cover both modifiers and navigation: /countdown, /recur and /link, plus /list, /chain and /settings. A power user never reaches for the mouse.",
+    // Counted against the app's own registry (`features/slash-commands/model/
+    // commands.ts`), which has eight. An earlier version of this card listed
+    // six and omitted /ai and /feedback.
+    body: "Eight slash commands cover modifiers, linking and navigation: /countdown, /recur, /link and /ai, plus /list, /chain, /settings and /feedback. A power user never reaches for the mouse.",
     icon: "keyboard",
   },
   {

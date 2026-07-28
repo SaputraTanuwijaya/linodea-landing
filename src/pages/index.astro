@@ -4,7 +4,12 @@ import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import FlowStrip from "../components/FlowStrip.astro";
 import MiniTrial from "../components/MiniTrial.astro";
-import Features from "../components/Features.astro";
+/*
+ * `Capabilities` replaced the six-card `Features` grid. Both own `#features`,
+ * so the nav anchor works either way and reverting is this one import plus the
+ * tag below; `Features.astro` is left in place, unedited, for exactly that.
+ */
+import Capabilities from "../components/Capabilities.astro";
 import Chains from "../components/Chains.astro";
 import Download from "../components/Download.astro";
 import Support from "../components/Support.astro";
@@ -17,7 +22,7 @@ import Footer from "../components/Footer.astro";
     <Hero />
     <FlowStrip />
     <MiniTrial />
-    <Features />
+    <Capabilities />
     <Chains />
     <Download />
     <Support />
