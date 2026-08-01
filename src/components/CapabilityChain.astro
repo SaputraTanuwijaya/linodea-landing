@@ -40,7 +40,7 @@
  * languages, and CSS chooses one — so the section is readable before (and
  * without) JavaScript, matching how `ChainVisual` handles its variants.
  */
-import { SECTIONS, CAPABILITIES } from "../data/capabilities";
+import { SECTIONS } from "../data/capabilities";
 import { LANGS } from "../data/app-strings";
 import { tagColor } from "../lib/tag-color";
 import { MAX_DEPTH, randomDepths, shapeFor } from "../lib/chain-shape";
@@ -58,6 +58,16 @@ const indexed = SECTIONS.map((section) => ({
   shape: shapeFor(randomDepths(section.items.length)),
   items: section.items.map((item) => ({ item, index: cursor++ })),
 }));
+
+/**
+ * The same items in flat tab order, each carrying the tag of the run it came
+ * from so its caption can be tinted to match that branch. Derived from
+ * `indexed` rather than from `CAPABILITIES` so the order provably matches the
+ * rows above; nothing has to be kept in step by hand.
+ */
+const flat = indexed.flatMap((section) =>
+  section.items.map(({ item }) => ({ item, tag: section.tag })),
+);
 
 /** One pass-through lane element per row covers every depth up to MAX_DEPTH. */
 const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
@@ -100,8 +110,23 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
       </div>
     </div>
 
+    {/*
+      The panel column is a FIXED width, not a fraction.
+
+      It holds recreations of a fixed-size desktop window, and the widest of
+      them has a hard floor: the row-actions panel carries Done, Snooze, Edit
+      and Delete, all `shrink-0` exactly as the app draws them, so it cannot go
+      below ~449px however narrow the column gets. Sized as a fraction it fell
+      under that at every width below ~1300px and quietly overflowed —
+      invisible, because `body { overflow-x: hidden }` clipped it, so the
+      capture bar simply lost its right-hand edge.
+
+      Giving the recreation a fixed allowance and letting the chain take
+      whatever is left is both the sturdier model and the honest one: the
+      window is not elastic, the list of labels is.
+    */}
     <div
-      class="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-14"
+      class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-8"
       data-caps
     >
       <div class="reveal min-w-0" style="--reveal-delay: 80ms">
@@ -112,24 +137,28 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
           better than reading it as decorative prose would.
         */}
         {/*
-          Two columns of runs from `xl` up, which is the difference between a
-          section you scroll past and one you take in. Stacked they came to
-          ~960px against a ~570px panel; paired they come in under it, so the
-          chain and its proof sit side by side instead of the chain trailing
-          off below the fold.
+          Two columns of runs on every desktop width. Stacked, the chain runs
+          ~980px against a ~490px card, which is the shape that forces you to
+          hover a node whose panel has already scrolled out of view; paired,
+          the whole thing fits one screen and the panel is always beside it.
 
-          NOT at `lg`: between 1024 and 1279 the pair would be ~224px wide
-          each, and a row nested to MAX_DEPTH wraps at that width — which turns
-          the run into a ragged column whose row heights depend on how the
-          shape rolled. One wide column there is worth more than two cramped
-          ones; the sticky panel covers the extra length.
+          This used to start at `2xl`, which was wrong in a way that only shows
+          up on a real machine: Windows at 125% display scaling turns a 1920px
+          monitor into a 1536px CSS viewport, and minus a scrollbar that lands
+          just under the breakpoint. The most common desktop setup there is got
+          the single-column fallback.
+
+          Making it fit from `xl` took the panel column down to 28rem and the
+          gap to 2rem. That is the tightest the pair can be before a row nested
+          to MAX_DEPTH starts wrapping, so treat those two numbers as load
+          bearing and re-measure at 1280 before changing either.
 
           Grid auto-flow puts them capture / organise on the first row and
           remind / system on the second, which is also DOM order — so reading
           order, tab order and visual order stay the same thing.
         */}
         <div
-          class="cap-groups grid gap-x-8 gap-y-7 xl:grid-cols-2 xl:gap-x-10"
+          class="cap-groups grid gap-x-7 gap-y-6 xl:grid-cols-2 2xl:gap-x-10"
           role="tablist"
           aria-label="What Linodea can do"
           aria-orientation="vertical"
@@ -204,54 +233,95 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
         </div>
       </div>
 
-      <div class="reveal min-w-0" style="--reveal-delay: 160ms">
+      {/*
+        The column stretches to the chain's height (the outer grid stretches by
+        default), and the caption below is pushed to its bottom with `mt-auto`.
+        So the caption's baseline sits level with the last node of the chain by
+        construction, at every width and every root font size, instead of by a
+        hand-tuned stage height that would only be right at one of them.
+
+        Should the card and caption ever outgrow the chain, `mt-auto` simply
+        collapses and the row grows — it fails soft, never overflows.
+      */}
+      <div class="reveal min-w-0 xl:flex xl:h-full xl:flex-col" style="--reveal-delay: 160ms">
         {/*
-          Sticky: the chain is taller than the viewport, so a panel pinned to
-          the top of the column stays beside whichever node you are on instead
-          of scrolling away from it.
+          Sticky only below `xl`, where the chain is a single tall column and a
+          card pinned to the top of its own column stays beside whichever node
+          you are on. From `xl` the pair fits one screen, so there is nothing to
+          pin — and `contents` drops this wrapper out of the layout so the card
+          and the caption become flex children of the column above, which is
+          what lets the caption reach the bottom.
         */}
-        <div class="lg:sticky lg:top-24">
+        <div class="lg:sticky lg:top-24 xl:contents">
           <div class="brand-ring rounded-2xl p-1 shadow-2xl shadow-black/25">
-            {/*
-              Every panel, in both languages, stacked in one grid cell. The
-              frame therefore keeps the height of the tallest and switching
-              cannot reflow anything around it.
-            */}
-            <div
-              class="grid min-h-[19rem] place-items-center rounded-xl bg-surface px-5 py-8 sm:px-8"
-              aria-hidden="true"
-            >
-              {
-                CAPABILITIES.map((capability, i) => (
-                  <div
-                    class:list={["cap-panel grid w-full", i === 0 && "is-on"]}
-                    data-cap-panel={i}
-                  >
-                    {LANGS.map((option, l) => (
-                      <div
-                        class:list={["lang-variant", l === 0 && "is-active"]}
-                        data-cap-panel-lang={option.id}
-                      >
-                        <CapabilityPanel panel={capability.panel} lang={option.id} />
-                      </div>
-                    ))}
-                  </div>
-                ))
-              }
-            </div>
+              {/*
+                Every panel, in both languages, stacked in one grid cell. The
+                stage gives every one of them the same fixed box to sit in, so
+                switching cannot reflow anything around it and the caption
+                below stays exactly where it was.
+
+                Deliberately NOT `flex-1`: that carries `flex-basis: 0%`, which
+                takes over as the flex main size and lets the tallest panel's
+                content push the stage back open — the fixed height below is
+                simply ignored. A plain item honours it.
+              */}
+              <div
+                class="cap-stage grid place-items-center rounded-xl bg-surface px-5 py-7 sm:px-8"
+                aria-hidden="true"
+              >
+                {
+                  flat.map(({ item }, i) => (
+                    <div
+                      class:list={[
+                        "cap-panel grid w-full",
+                        i === 0 && "is-on",
+                        /*
+                          Only the palette is taller than the stage, so only the
+                          palette is allowed to scroll. Applying it to every
+                          panel clipped the capture bar's logo ribbon, which
+                          deliberately overhangs its own box by 28px and turned
+                          into 4px of stray scroll.
+                        */
+                        item.panel.kind === "palette" && "cap-panel--scroll",
+                      ]}
+                      data-cap-panel={i}
+                    >
+                      {LANGS.map((option, l) => (
+                        <div
+                          class:list={["lang-variant", l === 0 && "is-active"]}
+                          data-cap-panel-lang={option.id}
+                        >
+                          <CapabilityPanel panel={item.panel} lang={option.id} />
+                        </div>
+                      ))}
+                    </div>
+                  ))
+                }
+              </div>
+
           </div>
 
           {/*
-            The caption block is the tabpanel: it carries the actual
-            information, so this is what a screen reader should land on. The
-            visual above is a recreation whose content the caption already
-            states in words, which is why the frame is hidden from the
-            accessibility tree rather than given eighteen aria-labels
-            restating these sentences.
+            The caption sits BELOW the card, not inside it, and carries no
+            divider — outside, the card's own edge already does that job, and a
+            second line just boxes in text that is meant to read as a caption.
+
+            What made it unreadable before was never its position: it was that
+            the card above it had no fixed height, so a stage sized for the
+            tallest panel pushed the caption off a laptop screen. With the
+            stage pinned (see `.cap-stage`), card + caption together land level
+            with the bottom of the chain, and the caption is on screen the
+            whole time without being welded to the frame.
+
+            It is the tabpanel: it carries the actual information, so this is
+            what a screen reader should land on. The stage above is a
+            recreation whose content these sentences already state in words,
+            which is why it is hidden from the accessibility tree rather than
+            given eighteen aria-labels restating them.
           */}
-          <div class="mt-6 grid">
+          <div class="mt-5 grid xl:mt-auto xl:pt-6">
             {
-              CAPABILITIES.map((capability, i) => (
+              flat.map(({ item, tag }, i) => (
                 <div
                   class:list={["cap-caption", i === 0 && "is-on"]}
                   id={`cap-caption-${i}`}
@@ -261,14 +331,20 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
                   aria-hidden={i === 0 ? undefined : "true"}
                   data-cap-caption={i}
                 >
+                  {/*
+                    No chip, no outline: just the run's own colour. It is the
+                    same treatment the root node label gets, so the caption
+                    visibly belongs to the branch you are hovering rather than
+                    floating free in the brand accent.
+                  */}
                   <span
-                    class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium"
-                    style="background: var(--lin-accent-soft); color: var(--lin-accent);"
+                    class="text-xs font-semibold uppercase tracking-wider"
+                    style={`color: ${tagColor(tag)}`}
                   >
-                    {capability.label}
+                    {item.label}
                   </span>
-                  <p class="mt-3 text-sm leading-relaxed text-ink-dim">
-                    {capability.caption}
+                  <p class="mt-2 text-sm leading-relaxed text-ink-dim">
+                    {item.caption}
                   </p>
                 </div>
               ))
@@ -484,6 +560,32 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
      technique as `.lang-variant`, kept separate because these fade at the
      pointer's speed rather than the page's.
      --------------------------------------------------------------- */
+  /* ---------------------------------------------------------------
+     The stage.
+
+     Its height used to be whatever the tallest panel needed, and one panel is
+     a wild outlier: the slash palette is 493px because it lists all eight
+     commands, where every other panel is 273px or less and the theme cards are
+     75px. So seventeen panels floated in a box built for the eighteenth, with
+     hundreds of pixels of dead air, and the caption underneath got pushed off
+     a laptop screen.
+
+     Fixing the height sizes the stage for the panels you actually see most of
+     the time and lets the one outlier scroll inside it. Tuned so that stage +
+     caption lands level with the bottom of the chain beside it. Below `lg`
+     the columns stack and there is nothing to level against, so it reverts to
+     a minimum and grows.
+     --------------------------------------------------------------- */
+  .cap-stage {
+    min-height: 16rem;
+  }
+
+  @media (min-width: 1024px) {
+    .cap-stage {
+      height: 19.4rem;
+    }
+  }
+
   .cap-caption,
   .cap-panel {
     grid-area: 1 / 1;
@@ -497,6 +599,15 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
 
   .cap-panel {
     transform: translateY(0.4rem);
+  }
+
+  /* The one panel taller than the stage. Everything else is shorter and stays
+     centred in it, with its overflow left visible so the capture bar's logo
+     ribbon can still overhang the way the app draws it. */
+  .cap-panel--scroll {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .cap-caption.is-on,

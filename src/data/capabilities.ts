@@ -55,7 +55,7 @@ export interface Capability {
    * each one is a single concrete thing, which is what makes "Count down on
    * screen." land and "Powerful time management." not.
    *
-   * Keep these under about 22 characters. The runs sit two-up from `xl` and
+   * Keep these under about 22 characters. The runs sit two-up from `2xl` and
    * a row can land anywhere up to `MAX_DEPTH` when the shape is rolled, so a
    * label has to survive the deepest indent without wrapping. Otherwise a row
    * changes height depending on how the dice fell, which is a worse problem
