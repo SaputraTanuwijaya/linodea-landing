@@ -5,11 +5,16 @@ import Hero from "../components/Hero.astro";
 import FlowStrip from "../components/FlowStrip.astro";
 import MiniTrial from "../components/MiniTrial.astro";
 /*
- * `Capabilities` replaced the six-card `Features` grid. Both own `#features`,
- * so the nav anchor works either way and reverting is this one import plus the
- * tag below; `Features.astro` is left in place, unedited, for exactly that.
+ * Three components own `#features`, so the nav anchor works whichever is
+ * mounted and switching is this one import plus the tag below:
+ *
+ *   Features.astro      the original six-card grid
+ *   Capabilities.astro  the Raycast-style dimmed paragraph
+ *   CapabilityChain     the current one: the same panels drawn as a chain
+ *
+ * The first two are left in place, unedited, purely as revert targets.
  */
-import Capabilities from "../components/Capabilities.astro";
+import CapabilityChain from "../components/CapabilityChain.astro";
 import Chains from "../components/Chains.astro";
 import Download from "../components/Download.astro";
 import Support from "../components/Support.astro";
@@ -22,7 +27,7 @@ import Footer from "../components/Footer.astro";
     <Hero />
     <FlowStrip />
     <MiniTrial />
-    <Capabilities />
+    <CapabilityChain />
     <Chains />
     <Download />
     <Support />

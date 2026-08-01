@@ -1,6 +1,6 @@
 ---
 /**
- * One proof panel for the capability explorer.
+ * One proof panel for the capability chain, in one language.
  *
  * These are RECREATIONS IN MARKUP, not screenshots — the same choice
  * `ChainVisual` and the mini-trial already make, so the site ships no app code
@@ -9,11 +9,10 @@
  * Every panel below is ported from the real screen, class by class, against
  * the app at `apps/desktop/src`:
  *
- *   capture / ai      pages/capture/CapturePage.tsx
+ *   capture           pages/capture/CapturePage.tsx
  *                     features/slash-commands/ui/HighlightedInput.tsx
  *                     features/autocorrect-display/ui/PreviewLine.tsx
  *   palette           features/slash-commands/ui/SlashCommandMenu.tsx
- *                     features/slash-commands/model/commands.ts
  *   countdown         pages/timer/TimerPage.tsx
  *   chain             pages/chain/ChainPage.tsx  (TagChains)
  *   alert             pages/alert/AlertPage.tsx
@@ -23,9 +22,9 @@
  *   startup           features/startup/ui/StartupSection.tsx
  *   theme             features/theme/ui/ThemeSection.tsx + model/themes.ts
  *
- * All visible copy comes from `shared/i18n/strings.ts` verbatim. Times are
- * formatted the way `shared/lib/datetime.ts` does (`Intl.DateTimeFormat` with
- * medium date + short time), and parse results come from captured presets.
+ * All copy comes from `app-strings.ts`, which holds the app's own strings table
+ * in both languages plus real parser captures. Nothing here writes its own
+ * sentences; see that file for the provenance of each kind of content.
  *
  * TWO DELIBERATE DEVIATIONS, both marked at their site:
  *   - the countdown panel carries a progress bar the app does not have yet
@@ -37,28 +36,30 @@
  * is narrower. Every padding, radius, weight and colour is the app's own value.
  */
 import type { Panel } from "../data/capabilities";
-import { presetFor } from "../data/capabilities";
+import { APP_STRINGS, type Lang } from "../data/app-strings";
 import { SITE } from "../data/site";
 import { tagColor } from "../lib/tag-color";
 
 interface Props {
   panel: Panel;
+  lang: Lang;
 }
 
-const { panel } = Astro.props;
+const { panel, lang } = Astro.props;
+const S = APP_STRINGS[lang];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const asset = (path: string) => `${base}/${path}`.replace(/\/{2,}/g, "/");
 
 /*
  * Narrow once here rather than inside the template: it keeps the markup below
- * readable and puts the build-time preset lookup in one obvious place.
+ * readable and resolves each panel's content in one obvious place.
  */
-const preset = panel.kind === "capture" && panel.preset ? presetFor(panel.preset) : null;
-const captureState = panel.kind === "capture" ? (panel.state ?? "typed") : null;
-const captureText = panel.kind === "capture" ? (panel.text ?? null) : null;
-const rowsVariant = panel.kind === "rows" ? panel.variant : null;
-const chainVariant = panel.kind === "chain" ? panel.variant : null;
+const captureKey = panel.kind === "capture" ? panel.example : null;
+const capture =
+  captureKey && captureKey !== "empty" ? S.captures[captureKey] : null;
+const rows = panel.kind === "rows" ? S.rows[panel.variant] : null;
+const chainSections = panel.kind === "chain" ? S.chains[panel.variant] : null;
 
 // --- chain geometry, verbatim from ChainPage.tsx ---------------------------
 // Duplicated rather than imported: ChainVisual keeps these private, and a
@@ -74,93 +75,19 @@ function elbow(parentX: number, parentY: number, childX: number, childY: number)
   return `M ${parentX} ${parentY} L ${parentX} ${approach} Q ${parentX} ${childY} ${parentX + 10} ${childY} L ${childX - 8} ${childY}`;
 }
 
-interface ChainRow {
-  title: string;
-  /** Already formatted the way `formatDateTime` renders it. */
-  meta: string;
-  depth: number;
-  parent: number | null;
-  /** Secondary tags only; the primary one is the section header. */
-  chips?: string[];
-}
-
-/**
- * `travel` shows the prep-above / follow-up-below flattening rule; `tags` shows
- * two tag sections, which is where grouping is actually visible in the app.
- */
-const CHAIN_SECTIONS: Record<string, { tag: string; rows: ChainRow[] }[]> = {
-  travel: [
-    {
-      tag: "travel",
-      rows: [
-        { title: "print boarding pass", meta: "Jul 27, 2026, 7:30 AM", depth: 1, parent: 1 },
-        { title: "flight to Jakarta", meta: "Jul 27, 2026, 9:00 AM", depth: 0, parent: null },
-        { title: "check in to hotel", meta: "Jul 27, 2026, 11:30 AM", depth: 1, parent: 1 },
-      ],
-    },
-  ],
-  tags: [
-    {
-      tag: "travel",
-      rows: [
-        { title: "flight to Jakarta", meta: "Jul 27, 2026, 9:00 AM", depth: 0, parent: null },
-        {
-          title: "check in to hotel",
-          meta: "Jul 27, 2026, 11:30 AM",
-          depth: 1,
-          parent: 0,
-          chips: ["hotel"],
-        },
-      ],
-    },
-    {
-      tag: "work",
-      rows: [{ title: "team standup", meta: "Jul 27, 2026, 2:00 PM", depth: 0, parent: null }],
-    },
-  ],
-};
-
-const chainSections = chainVariant ? CHAIN_SECTIONS[chainVariant] : [];
-
-/**
- * All eight commands, labels and descriptions verbatim from `strings.slash`.
- * The app's own registry order (`SLASH_COMMANDS`) is preserved.
- */
-const COMMANDS = [
-  { label: "/countdown", description: "Keep exact-second timing and show an on-screen countdown." },
-  { label: "/recur", description: "Repeat a reminder — e.g. every monday 8am, every 2 days 9am ×5." },
-  { label: "/link", description: "Attach to a reminder — time counts from it (e.g. 30m before, 1 jam after)." },
-  { label: "/ai", description: "Open AI Assist setup, API key, and model selection." },
-  { label: "/list", description: "Open the reminders list." },
-  { label: "/chain", description: "Open the chain view of linked reminders." },
-  { label: "/settings", description: "Open Settings (theme, language, prealerts, startup)." },
-  { label: "/feedback", description: "Open the feedback form in your browser." },
+/** `THEMES[].swatch` from features/theme/model/themes.ts. */
+const SWATCHES = [
+  { bg: "rgb(24 24 27)", surface: "rgb(39 39 42)", text: "rgb(244 244 245)" },
+  { bg: "rgb(255 255 255)", surface: "rgb(244 244 245)", text: "rgb(24 24 27)" },
 ] as const;
-
-/** `THEMES` from features/theme/model/themes.ts, with `strings.themes` copy. */
-const THEMES = [
-  {
-    name: "Dark",
-    description: "Default. Easy on the eyes for night capture.",
-    swatch: { bg: "rgb(24 24 27)", surface: "rgb(39 39 42)", text: "rgb(244 244 245)" },
-  },
-  {
-    name: "Light",
-    description: "Bright surface for daytime use.",
-    swatch: { bg: "rgb(255 255 255)", surface: "rgb(244 244 245)", text: "rgb(24 24 27)" },
-  },
-] as const;
-
-/** `strings.menu`, matching the Rust tray menu labels in desktop.rs. */
-const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
 ---
 
 <div class="app-ui flex w-full justify-center">
-  {/* ------------------------------------------------------ capture / ai */}
+  {/* ----------------------------------------------------------- capture */}
   {
     panel.kind === "capture" && (
       <div class="w-full max-w-[35rem]">
-        {captureState === "empty" && (
+        {captureKey === "empty" && (
           /* An annotation, not app chrome: the shortcut is a global hotkey with
              no on-screen surface, so it is drawn outside the window frame. */
           <p class="mb-5 text-center">
@@ -187,11 +114,10 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               {/* HighlightedInput's shared text box-model. Sans, not mono. */}
               <p class="w-full truncate text-base font-medium leading-tight tracking-tight">
-                {preset || captureText ? (
-                  <span class="app-text">{preset ? preset.input : captureText}</span>
+                {capture ? (
+                  <span class="app-text">{capture.input}</span>
                 ) : (
-                  /* A real rotating placeholder from strings.placeholders. */
-                  <span class="app-mute">in 20m check the oven</span>
+                  <span class="app-mute">{S.placeholder}</span>
                 )}
                 <span class="cap-caret" aria-hidden="true">
                   |
@@ -200,23 +126,23 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
 
               {/* PreviewLine. One line, never a card. */}
               <p class="app-dim truncate text-xs leading-tight">
-                {captureState === "ai" ? (
+                {captureKey === "ai" ? (
                   /* strings.ai.understanding, shown while the request is out.
                      The resolved state that follows reads
                      `<time> · AI assisted · Press Enter again to save`, but its
                      time would have to be invented, so this stops one beat
                      earlier and stays honest. */
-                  "Understanding with Gemini..."
-                ) : preset?.autocorrect ? (
+                  S.aiUnderstanding
+                ) : capture?.autocorrect ? (
                   <>
-                    <span>{preset.when}</span>
+                    <span>{capture.when}</span>
                     <span class="app-mute">
                       {" · "}
-                      {preset.autocorrect.original} → {preset.autocorrect.corrected}
+                      {capture.autocorrect.original} → {capture.autocorrect.corrected}
                     </span>
                   </>
-                ) : preset ? (
-                  preset.when
+                ) : capture ? (
+                  capture.when
                 ) : (
                   " "
                 )}
@@ -232,16 +158,16 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
     )
   }
 
-  {/* ------------------------------------------------------------ palette */}
+  {/* ----------------------------------------------------------- palette */}
   {
     panel.kind === "palette" && (
       <div class="app-surface w-full max-w-[35rem] overflow-hidden rounded-lg border shadow-2xl">
-        <div class="app-divide flex items-center justify-between border-b px-3 py-2">
-          <span class="app-dim text-xs font-medium">Commands</span>
-          <span class="app-mute text-[11px]">Arrow keys to navigate · Enter to select</span>
+        <div class="app-divide flex items-center justify-between gap-3 border-b px-3 py-2">
+          <span class="app-dim text-xs font-medium">{S.slash.menuTitle}</span>
+          <span class="app-mute text-right text-[11px]">{S.slash.menuHint}</span>
         </div>
         <div class="p-1.5">
-          {COMMANDS.map((command, i) => (
+          {S.slash.commands.map((command, i) => (
             <div
               class:list={[
                 "grid w-full grid-cols-[92px_minmax(0,1fr)] items-center gap-3 rounded-md border-l-2 px-3 py-2 text-left",
@@ -257,12 +183,12 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
     )
   }
 
-  {/* ---------------------------------------------------------- countdown */}
+  {/* --------------------------------------------------------- countdown */}
   {
     panel.kind === "countdown" && (
       <div class="app-surface flex w-full max-w-[17rem] flex-col justify-between gap-3 rounded-2xl border px-4 py-3 shadow-2xl">
         <div class="flex items-start justify-between gap-2">
-          <span class="app-mute text-xs uppercase tracking-wide">Countdown</span>
+          <span class="app-mute text-xs uppercase tracking-wide">{S.timerCaption}</span>
           <span class="app-dim text-xs leading-none" aria-hidden="true">
             ✕
           </span>
@@ -283,17 +209,19 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
           <div class="h-full w-[38%] rounded-full brand-fill" />
         </div>
 
-        <p class="app-dim truncate text-center text-xs">coffee break</p>
+        <p class="app-dim truncate text-center text-xs">{S.countdownTitle}</p>
       </div>
     )
   }
 
-  {/* -------------------------------------------------------------- chain */}
+  {/* ------------------------------------------------------------- chain */}
   {
-    chainVariant && (
+    chainSections && (
       <div class="app-surface w-full max-w-[35rem] rounded-2xl border px-4 py-3 shadow-2xl">
         <header class="mb-2 flex items-center justify-between px-1">
-          <p class="app-dim text-xs font-semibold uppercase tracking-wider">Chains</p>
+          <p class="app-dim text-xs font-semibold uppercase tracking-wider">
+            {S.chainsHeader}
+          </p>
         </header>
 
         <div class="space-y-3">
@@ -352,7 +280,7 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
                         </span>
                       ))}
                       <span class="app-dim ml-3 flex-1 whitespace-nowrap text-right text-xs">
-                        {row.meta}
+                        {row.when}
                       </span>
                     </div>
                   ))}
@@ -365,135 +293,115 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
     )
   }
 
-  {/* -------------------------------------------------------------- alert */}
+  {/* ------------------------------------------------------------- alert */}
   {
     panel.kind === "alert" && (
       /* A prealert card: informational, so it offers a single Dismiss that
          touches neither the reminder's status nor its schedule. */
       <div class="app-surface flex w-full max-w-[22rem] flex-col justify-between gap-3 rounded-2xl border px-4 py-3 shadow-2xl">
         <div class="min-w-0">
-          <p class="app-text truncate text-sm font-semibold">team standup</p>
-          {/* strings.notificationBody.prealert(title, 30) */}
-          <p class="app-dim truncate text-xs">In 30 min: team standup</p>
+          <p class="app-text truncate text-sm font-semibold">{S.alert.title}</p>
+          <p class="app-dim truncate text-xs">{S.alert.body}</p>
         </div>
         <div class="flex items-center justify-end gap-2.5">
-          <span class="app-btn h-9 px-4">Dismiss</span>
+          <span class="app-btn h-9 px-4">{S.list.dismiss}</span>
         </div>
       </div>
     )
   }
 
-  {/* --------------------------------------------------------------- rows */}
+  {/* -------------------------------------------------------------- rows */}
   {
-    rowsVariant && (
+    rows && (
       <div class="app-surface w-full max-w-[35rem] rounded-2xl border px-4 py-3 shadow-2xl">
         <header class="mb-2 flex items-center justify-between px-1">
-          <p class="app-dim text-xs font-semibold uppercase tracking-wider">Queued</p>
+          <p class="app-dim text-xs font-semibold uppercase tracking-wider">
+            {S.list.queued}
+          </p>
           <p class="app-mute text-xs">
-            {rowsVariant === "missed" ? (
+            {rows.some((row) => row.missed) ? (
               <>
-                <span class="app-danger font-semibold">1 missed</span>
-                {" · "}1 pending
+                <span class="app-danger font-semibold">{S.list.oneMissed}</span>
+                {" · "}
+                {S.list.onePending}
               </>
             ) : (
-              "1 pending"
+              S.list.onePending
             )}
           </p>
         </header>
 
         <ul>
-          {rowsVariant === "missed" && (
-            <>
-              {/* Missed sorts above everything else: it needs attention. */}
-              <li class="flex items-center gap-2 px-1 py-2">
-                <div class="min-w-0 flex-1">
-                  <p class="app-text truncate text-sm font-medium">pay electricity bill</p>
-                  <p class="app-dim flex items-center gap-1.5 truncate text-xs">
-                    <span class="app-badge-danger">Missed</span>
-                    <span class="truncate">Jul 26, 2026, 8:00 AM</span>
-                  </p>
-                </div>
-                <span class="app-btn h-7 px-2">Done</span>
-                <span class="app-btn h-7 px-2">Snooze</span>
-              </li>
-              <li class="app-divide flex items-center gap-2 border-t px-1 py-2">
-                <div class="min-w-0 flex-1">
-                  <p class="app-text truncate text-sm font-medium">team meeting</p>
-                  <p class="app-dim truncate text-xs">Jul 28, 2026, 3:00 PM</p>
-                </div>
-                <span class="app-btn h-7 px-2">Done</span>
-                <span class="app-btn h-7 px-2">Snooze</span>
-              </li>
-            </>
-          )}
-
-          {rowsVariant === "recurrence" && (
-            <li class="flex items-center gap-2 px-1 py-2">
+          {rows.map((row, i) => (
+            <li
+              class:list={[
+                "flex items-center gap-2 px-1 py-2",
+                i > 0 && "app-divide border-t",
+              ]}
+            >
               <div class="min-w-0 flex-1">
-                <p class="app-text truncate text-sm font-medium">standup</p>
-                <p class="app-dim truncate text-xs">Jul 27, 2026, 8:00 AM</p>
-                {/* strings.recurrence.describe({ freq: "weekly", weekday: 1 }) */}
-                <p class="app-mute truncate text-xs">↻ every Monday</p>
-              </div>
-              <span class="app-btn h-7 px-2">Done</span>
-              <span class="app-btn h-7 px-2">Snooze</span>
-            </li>
-          )}
-
-          {rowsVariant === "actions" && (
-            <li class="flex items-center gap-2 px-1 py-2">
-              <div class="min-w-0 flex-1">
-                <p class="app-text truncate text-sm font-medium">call the dentist</p>
-                <p class="app-dim truncate text-xs">Jul 27, 2026, 9:00 AM</p>
+                <p class="app-text truncate text-sm font-medium">{row.title}</p>
+                <p class="app-dim flex items-center gap-1.5 truncate text-xs">
+                  {row.missed && <span class="app-badge-danger">{S.list.missed}</span>}
+                  <span class="truncate">{row.when}</span>
+                </p>
+                {row.recurrence && (
+                  <p class="app-mute truncate text-xs">↻ {row.recurrence}</p>
+                )}
               </div>
               {/*
                 Spans, not buttons, for the reason the mini-trial gives: a real
                 <button> that does nothing is a broken affordance and a keyboard
                 trap. This illustrates the row; it is not a control.
+
+                The `actions` panel is the one that shows all four; the others
+                keep the first two so the row's shape reads without the buttons
+                becoming the subject.
               */}
-              {["Done", "Snooze", "Edit"].map((label) => (
-                <span class="app-btn h-7 px-2">{label}</span>
-              ))}
-              <span class="app-btn app-btn--danger h-7 px-2">Delete</span>
+              <span class="app-btn h-7 px-2">{S.list.done}</span>
+              <span class="app-btn h-7 px-2">{S.list.snooze}</span>
+              {panel.kind === "rows" && panel.variant === "actions" && (
+                <>
+                  <span class="app-btn h-7 px-2">{S.list.edit}</span>
+                  <span class="app-btn app-btn--danger h-7 px-2">{S.list.delete}</span>
+                </>
+              )}
             </li>
-          )}
+          ))}
         </ul>
       </div>
     )
   }
 
-  {/* --------------------------------------------------------------- tray */}
+  {/* -------------------------------------------------------------- tray */}
   {
     panel.kind === "tray" && (
       /* The tray menu and the ••• menu are the same six items; the Rust tray
          builder in desktop.rs uses these exact labels. */
       <div class="app-surface w-full min-w-[200px] max-w-[15rem] rounded-xl border p-1 shadow-2xl">
-        {MENU.map((label, i) => (
-          <div class="app-text flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm">
-            <span class="truncate">{label}</span>
-            {i === 1 && <span class="app-count ml-auto">2</span>}
-          </div>
+        {S.menu.map((label, i) => (
+          <>
+            {i === 4 && <div class="app-rule my-1 h-px" />}
+            <div class="app-text flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm">
+              <span class="truncate">{label}</span>
+              {i === 1 && <span class="app-count ml-auto">2</span>}
+            </div>
+          </>
         ))}
-        <div class="app-rule my-1 h-px" />
-        <div class="app-text flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm">
-          <span class="truncate">Hide</span>
-        </div>
         <div class="app-danger flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm">
-          <span class="truncate">Quit</span>
+          <span class="truncate">{S.quit}</span>
         </div>
       </div>
     )
   }
 
-  {/* ------------------------------------------------------------ startup */}
+  {/* ----------------------------------------------------------- startup */}
   {
     panel.kind === "startup" && (
       <div class="app-selected app-divide flex w-full max-w-[24rem] items-center justify-between gap-3 rounded-xl border px-3 py-2.5">
         <div class="min-w-0">
-          <p class="app-text text-sm">Launch on startup</p>
-          <p class="app-mute mt-0.5 text-xs">
-            Linodea starts hidden in the tray and waits for the global shortcut.
-          </p>
+          <p class="app-text text-sm">{S.startup.toggleLabel}</p>
+          <p class="app-mute mt-0.5 text-xs">{S.startup.toggleHint}</p>
         </div>
         {/* Drawn, not an <input>: nothing here is operable, so nothing here
             may be focusable. Geometry matches the real switch. */}
@@ -507,12 +415,13 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
     )
   }
 
-  {/* ------------------------------------------------------------ storage */}
+  {/* ----------------------------------------------------------- storage */}
   {
     panel.kind === "storage" && (
       /* DIAGRAM, NOT A SCREEN. No view in the app shows where the data lives,
          so this states the fact rather than faking a window. The filename is
-         the real one from src-tauri/src/data.rs. */
+         the real one from src-tauri/src/data.rs; the three claims below are
+         the site's own words, which is why they are not in the app's table. */
       <div class="w-full max-w-[22rem]">
         <div class="app-surface flex items-center gap-3 rounded-xl border px-4 py-3.5">
           <span
@@ -535,13 +444,13 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
             </svg>
           </span>
           <div class="min-w-0">
-            <p class="app-text truncate font-mono text-sm">linodea.sqlite3</p>
-            <p class="app-mute truncate text-xs">SQLite, in your app data folder</p>
+            <p class="app-text truncate font-mono text-sm">{S.storage.file}</p>
+            <p class="app-mute truncate text-xs">{S.storage.sub}</p>
           </div>
         </div>
 
         <ul class="mt-3 space-y-2">
-          {["No cloud sync", "No telemetry", "No account"].map((claim) => (
+          {S.storage.claims.map((claim) => (
             <li class="app-surface flex items-center gap-2.5 rounded-lg border px-4 py-2.5">
               <svg
                 class="app-mute size-4 shrink-0"
@@ -564,11 +473,11 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
     )
   }
 
-  {/* -------------------------------------------------------------- theme */}
+  {/* ------------------------------------------------------------- theme */}
   {
     panel.kind === "theme" && (
       <div class="grid w-full max-w-[26rem] grid-cols-2 gap-2">
-        {THEMES.map((theme, i) => (
+        {S.themes.map((theme, i) => (
           <div
             class:list={[
               "app-selected flex items-center gap-3 rounded-xl p-2.5 text-left",
@@ -579,15 +488,15 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
                 a small text-coloured pill at top-left. */}
             <div
               class="app-divide relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border"
-              style={`background: ${theme.swatch.bg};`}
+              style={`background: ${SWATCHES[i].bg};`}
             >
               <div
                 class="absolute bottom-0 left-0 right-0 h-1/2"
-                style={`background: ${theme.swatch.surface};`}
+                style={`background: ${SWATCHES[i].surface};`}
               />
               <div
                 class="absolute left-1.5 top-1.5 h-1.5 w-4 rounded-full"
-                style={`background: ${theme.swatch.text};`}
+                style={`background: ${SWATCHES[i].text};`}
               />
             </div>
             <div class="min-w-0 flex-1">
@@ -613,7 +522,7 @@ const MENU = ["Quick capture", "Reminders", "Chains", "Settings"] as const;
      product exactly while the surrounding page keeps its own readability.
 
      The app's accent is a near-white in dark and a near-black in light — it is
-     a "highlight", not the brand purple. That is why the filled buttons here
+     a "highlight", not the brand purple. That is why the filled controls here
      are not violet.
      --------------------------------------------------------------- */
   .app-ui {

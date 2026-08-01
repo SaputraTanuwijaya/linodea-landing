@@ -135,7 +135,10 @@ import CapabilityPanel from "./CapabilityPanel.astro";
                   class:list={["cap-panel w-full", i === 0 && "is-on"]}
                   data-cap-panel={i}
                 >
-                  <CapabilityPanel panel={capability.panel} />
+                  {/* English only: this layout predates the language toggle,
+                      which lives in `CapabilityChain`. Kept compiling so it
+                      stays a one-line revert rather than a repair job. */}
+                  <CapabilityPanel panel={capability.panel} lang="en" />
                 </div>
               ))
             }

@@ -33,15 +33,6 @@ export interface Preset {
   /** Optional recurrence description, rendered on its own line. */
   tag?: string;
   /**
-   * A parser autocorrect the popup surfaces in its preview line.
-   *
-   * The app renders these as `<time> · original → corrected` (see
-   * `features/autocorrect-display`), which is the only place typo tolerance is
-   * visible in the UI. Captured from the `autocorrect` issue on the parse
-   * result, same run as everything else here.
-   */
-  autocorrect?: { original: string; corrected: string };
-  /**
    * User-authored `#tags` the parser lifted out of the input.
    *
    * Per `packages/parser/README.md`: normalized to lowercase with the `#`
@@ -94,30 +85,5 @@ export const PRESETS: Preset[] = [
     lang: "ID",
     title: "bayar listrik",
     when: "Aug 17, 2026, 8:00 AM",
-  },
-];
-
-/**
- * Further real captures, used only by the capability explorer.
- *
- * Kept out of `PRESETS` on purpose: that array is the mini-trial's rotation,
- * and its ordering comment ("the rotation opens in English, then alternates")
- * makes it a curated sequence rather than a bag of examples. Appending here
- * adds a capability panel without silently lengthening the demo.
- *
- * Captured exactly the same way, at the same REFERENCE_TIME, by running
- * `parseReminder(input, { now, timezone: "Asia/Jakarta", preferredLanguage })`
- * against `packages/parser` and formatting with the app's `formatDateTime`.
- */
-export const EXTRA_PRESETS: Preset[] = [
-  {
-    // A typo of the app's own English placeholder ("tomorrow 9am call the
-    // dentist"). The parser resolves it and reports the correction, which is
-    // the whole point: the tail is the feature, the time just shares the line.
-    input: "tomorow 9am call the dentist",
-    lang: "EN",
-    title: "call the dentist",
-    when: "Jul 27, 2026, 9:00 AM",
-    autocorrect: { original: "tomorow", corrected: "tomorrow" },
   },
 ];
