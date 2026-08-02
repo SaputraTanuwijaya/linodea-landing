@@ -31,8 +31,13 @@ export const LINKS = {
   license: "https://github.com/SaputraTanuwijaya/linodea/blob/main/LICENSE",
   koFi: "https://ko-fi.com/stratsix",
   saweria: "https://saweria.co/stratsix",
-  /** TODO(Saputra): paste the Google Form URL once the feedback form exists. */
-  feedback: "",
+  /**
+   * Bilingual feedback form. Questions, branching and the regenerate script
+   * live in the app repo at `docs/15_feedback_form.md`. Editing the form does
+   * not change this URL, so the copy and banner can be reworked any time
+   * without a deploy.
+   */
+  feedback: "https://forms.gle/SnJrL1GY1XqnkCqn9",
 } as const;
 
 export const NAV = [

@@ -43,6 +43,26 @@ schedule, and can be triggered manually from the Actions tab for an immediate
 refresh. If the API is unreachable, the build falls back to the values in
 `release.ts` rather than failing.
 
+## Dropping in the demo video
+
+`src/components/DemoVideo.astro` renders a designed placeholder until the
+recording exists, then swaps itself over. There is no code edit involved:
+
+1. Save the clip as `public/demo/linodea-demo.mp4`.
+2. Optionally add a poster frame at `public/demo/linodea-demo.jpg`.
+3. Commit and push. The deploy rebuilds and the video replaces the placeholder.
+
+Deleting the file puts the placeholder back. The check runs in Node at build
+time, so the page ships with exactly one state baked in and costs nothing at
+runtime, and the build log prints which state it chose. The frame, gradient ring
+and caption are shared by both states, so the layout does not shift.
+
+Keep the file under about 20 MB. It is committed to this repo and served from
+GitHub Pages, and GitHub warns over 50 MB per file and refuses over 100 MB; a 30
+to 60 second 1080p h.264 clip fits comfortably. The clip autoplays muted on a
+loop with controls available, and does not autoplay for visitors who have asked
+for reduced motion.
+
 ## Content worth knowing about
 
 - `src/data/presets.ts`, the mini-trial examples. These are **real parser
@@ -53,8 +73,8 @@ refresh. If the API is unreachable, the build falls back to the values in
 - `src/components/Mark.astro`, the logo, traced from `public/brand/logo.png`
   by measurement rather than by eye.
 - `src/data/site.ts`, external links. An empty URL renders a disabled "coming
-  soon" state, matching the app's own convention; `feedback` is empty until the
-  form exists.
+  soon" state, matching the app's own convention. All of them are filled in now,
+  so the convention only matters for links added later.
 
 ## Deployment
 

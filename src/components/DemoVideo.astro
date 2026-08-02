@@ -1,16 +1,77 @@
 ---
 /**
- * Hero visual slot, currently a placeholder for the product demo recording.
+ * Hero visual slot: the product demo, with a designed placeholder until it
+ * exists.
  *
- * Built to be swapped, not rebuilt: drop a <video> (or a poster image) inside
- * the 16:9 frame and delete the placeholder contents. The frame, gradient ring
- * and caption stay, so the layout does not shift when the real clip lands.
+ * SWAPPING IN THE REAL CLIP IS A FILE DROP, NOT A CODE EDIT.
  *
- * It deliberately reads as "coming soon" rather than "broken image": a framed
- * surface, a real play affordance, and a faux capture bar hinting at what the
- * clip will show.
+ *   1. Put the recording at `public/demo/linodea-demo.mp4`.
+ *   2. Optionally put a poster frame at `public/demo/linodea-demo.jpg`.
+ *   3. Commit and push. The deploy rebuilds and the video replaces the
+ *      placeholder on its own.
+ *
+ * Deleting the file puts the placeholder back. Nothing else in this file needs
+ * to change either way, which is the point: the swap must not depend on anyone
+ * being around to edit Astro.
+ *
+ * The check runs in Node at BUILD time, not in the browser, so the page ships
+ * with exactly one of the two states baked in and pays nothing at runtime. That
+ * works because this is a static build; it would need revisiting only if the
+ * site ever moved to an edge or client runtime.
+ *
+ * Keep the file under about 20 MB. It is committed to the repo and served from
+ * GitHub Pages, and GitHub warns over 50 MB per file and refuses over 100 MB.
+ * A 30 to 60 second 1080p h.264 clip lands comfortably inside that.
+ *
+ * The frame, gradient ring and caption are shared by both states, so the layout
+ * does not shift when the clip lands.
  */
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { SITE } from "../data/site";
+
+/** Paths are relative to `public/`, which is also how they are served. */
+const VIDEO_PATH = "demo/linodea-demo.mp4";
+const POSTER_PATH = "demo/linodea-demo.jpg";
+
+/**
+ * `process.cwd()`, not `import.meta.url`. Astro bundles this frontmatter before
+ * running it, so at build time `import.meta.url` points at a chunk under
+ * `dist/.prerender/`, and resolving `../../public` from there lands on a
+ * directory that does not exist. Astro runs both `dev` and `build` from the
+ * project root, and the deploy workflow builds at the checkout root, so cwd is
+ * the dependable anchor here.
+ */
+const publicDir = join(process.cwd(), "public");
+
+/**
+ * A broken root would quietly render the placeholder forever, and a page that
+ * merely looks unfinished is the one failure nobody thinks to investigate. Fail
+ * the build loudly instead, so the cause is in the log rather than on the page.
+ */
+if (!existsSync(publicDir)) {
+  throw new Error(
+    `[demo] no public/ directory at ${publicDir}. The build must run from the ` +
+      `project root, or the demo video can never be detected.`,
+  );
+}
+
+const hasVideo = existsSync(join(publicDir, VIDEO_PATH));
+const hasPoster = existsSync(join(publicDir, POSTER_PATH));
+
+// Same base-aware helper as Support.astro: the site deploys under a repo-name
+// prefix, so a bare "/demo/..." would 404 in production but work in dev.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const asset = (path: string) => `${base}/${path}`.replace(/\/{2,}/g, "/");
+
+// Surfaces in the build log which state got baked in, so a forgotten or
+// misnamed file is visible at deploy time instead of on the live page.
+console.info(
+  hasVideo
+    ? `[demo] video found, embedding ${VIDEO_PATH}${hasPoster ? " with poster" : " (no poster)"}`
+    : `[demo] no video at public/${VIDEO_PATH}, rendering placeholder`,
+);
 ---
 
 <figure class="w-full">
@@ -18,52 +79,75 @@ import { SITE } from "../data/site";
     <div
       class="relative aspect-video w-full overflow-hidden rounded-xl bg-surface"
     >
-      <!-- ambient wash so the empty frame still feels designed -->
-      <div
-        class="pointer-events-none absolute inset-0 opacity-25"
-        style="background: radial-gradient(120% 90% at 15% 0%, var(--brand-1), transparent 55%), radial-gradient(120% 90% at 100% 100%, var(--brand-3), transparent 55%);"
-        aria-hidden="true"
-      >
-      </div>
+      {
+        hasVideo ? (
+          /* object-contain, not cover: a recording that is not exactly 16:9
+             letterboxes against the surface instead of cropping the capture
+             bar out of frame, and losing the subject is the worse failure.
+             Controls stay because an autoplaying loop the visitor cannot stop
+             is the thing WCAG 2.2.2 asks us not to ship. */
+          <video
+            class="h-full w-full object-contain"
+            src={asset(VIDEO_PATH)}
+            poster={hasPoster ? asset(POSTER_PATH) : undefined}
+            autoplay
+            loop
+            muted
+            playsinline
+            controls
+            preload="metadata"
+            data-demo-video
+          />
+        ) : (
+          <>
+            {/* ambient wash so the empty frame still feels designed */}
+            <div
+              class="pointer-events-none absolute inset-0 opacity-25"
+              style="background: radial-gradient(120% 90% at 15% 0%, var(--brand-1), transparent 55%), radial-gradient(120% 90% at 100% 100%, var(--brand-3), transparent 55%);"
+              aria-hidden="true"
+            />
 
-      <div class="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-        <span
-          class="demo-pulse grid size-16 place-items-center rounded-full brand-fill shadow-lg shadow-black/30"
-        >
-          <svg
-            class="ml-0.5 size-7 text-white"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"></path>
-          </svg>
-        </span>
+            <div class="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+              <span class="demo-pulse grid size-16 place-items-center rounded-full brand-fill shadow-lg shadow-black/30">
+                <svg
+                  class="ml-0.5 size-7 text-white"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z" />
+                </svg>
+              </span>
 
-        <div>
-          <p class="text-base font-medium text-ink">See Linodea in action</p>
-          <p class="mt-1 text-sm text-ink-dim">Demo video coming soon</p>
-        </div>
+              <div>
+                <p class="text-base font-medium text-ink">
+                  See Linodea in action
+                </p>
+                <p class="mt-1 text-sm text-ink-dim">Demo video coming soon</p>
+              </div>
 
-        <!-- faux capture bar: a hint of what the clip will show -->
-        <div
-          class="mt-2 flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-canvas/80 px-4 py-3 text-left"
-          aria-hidden="true"
-        >
-          <kbd
-            class="hidden shrink-0 rounded-md border border-line bg-elevated px-2 py-1 text-[0.65rem] font-medium text-ink-dim sm:block"
-          >
-            {SITE.shortcut}
-          </kbd>
-          <span class="truncate text-sm text-ink-mute">
-            {/* English by default. Indonesian is demonstrated in the mini-trial
-                and the chain view, where it is labelled as such; used here it
-                would just be an unreadable string to most visitors. Taken from
-                the app's own rotating capture placeholder. */}
-            tomorrow 2pm team standup #work<span class="demo-caret">|</span>
-          </span>
-        </div>
-      </div>
+              {/* faux capture bar: a hint of what the clip will show */}
+              <div
+                class="mt-2 flex w-full max-w-md items-center gap-3 rounded-xl border border-line bg-canvas/80 px-4 py-3 text-left"
+                aria-hidden="true"
+              >
+                <kbd class="hidden shrink-0 rounded-md border border-line bg-elevated px-2 py-1 text-[0.65rem] font-medium text-ink-dim sm:block">
+                  {SITE.shortcut}
+                </kbd>
+                <span class="truncate text-sm text-ink-mute">
+                  {/* English by default. Indonesian is demonstrated in the
+                      mini-trial and the chain view, where it is labelled as
+                      such; used here it would just be an unreadable string to
+                      most visitors. Taken from the app's own rotating capture
+                      placeholder. */}
+                  tomorrow 2pm team standup #work
+                  <span class="demo-caret">|</span>
+                </span>
+              </div>
+            </div>
+          </>
+        )
+      }
     </div>
   </div>
 
@@ -71,6 +155,22 @@ import { SITE } from "../data/site";
     Press the shortcut anywhere, type a reminder, press Enter.
   </figcaption>
 </figure>
+
+<script>
+  // The global reduced-motion rule in global.css only neuters CSS animations,
+  // and video playback is not one of them. A clip that loops forever is exactly
+  // what that preference is asking us not to do, so pause it and let the
+  // controls hand playback back to the visitor.
+  const video = document.querySelector("[data-demo-video]");
+
+  if (
+    video instanceof HTMLVideoElement &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    video.autoplay = false;
+    video.pause();
+  }
+</script>
 
 <style>
   .demo-pulse {
