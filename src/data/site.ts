@@ -16,7 +16,7 @@ export const SITE = {
    * "No subscription" and "no account" stay true either way.
    */
   description:
-    "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Open source, no account, no subscription.",
+    "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Source-available, no account, no subscription.",
   /** Matches apps/desktop/src-tauri/tauri.conf.json at the time of writing. */
   version: "0.1.3",
   author: "Saputra Tanuwijaya",
