@@ -43,7 +43,7 @@ export interface CaptureExample {
 export interface ListRow {
   title: string;
   when: string;
-  /** The uppercase MISSED chip. */
+  /** Leads the row's time with the "Missed" label. */
   missed?: boolean;
   /** Recurrence line, already run through `strings.recurrence.describe`. */
   recurrence?: string;
