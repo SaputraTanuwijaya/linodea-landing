@@ -15,7 +15,7 @@
  *     timeStyle: "short" })`, which is what `shared/lib/datetime.ts` does.
  *
  *     The app formats with the SYSTEM locale, not its UI language, so the
- *     Indonesian panels use `id-ID` output ("27 Jul 2026, 07.00") on the
+ *     Indonesian panels use `id-ID` output ("30 Nov 2026, 07.00") on the
  *     assumption that someone running Linodea in Indonesian is on an
  *     Indonesian Windows. `ChainVisual` already makes exactly that assumption.
  *
@@ -88,7 +88,15 @@ export interface AppStrings {
   startup: { toggleLabel: string; toggleHint: string };
   /** strings.themes */
   themes: readonly { name: string; description: string }[];
-  /** strings.ai.understanding */
+  /**
+   * strings.ai.understanding, and the ONE DELIBERATE EXCEPTION to the verbatim
+   * rule above. The app says "Understanding with Gemini..." because Gemini is
+   * the only implemented provider and its setup flow has to send you to Google
+   * AI Studio for a key. The site names no provider: more are planned, and a
+   * marketing page that pins the product to one of them dates badly. So this
+   * reads "AI" where the app reads "Gemini". Align the app's string and delete
+   * this note if the app ever goes provider-neutral too.
+   */
   aiUnderstanding: string;
   /** A real entry from strings.placeholders. */
   placeholder: string;
@@ -172,42 +180,42 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
       { name: "Dark", description: "Default. Easy on the eyes for night capture." },
       { name: "Light", description: "Bright surface for daytime use." },
     ],
-    aiUnderstanding: "Understanding with Gemini...",
+    aiUnderstanding: "Understanding with AI...",
     placeholder: "in 20m check the oven",
     alert: { title: "team standup", body: "In 30 min: team standup" },
     countdownTitle: "coffee break",
     captures: {
-      plain: { input: "in 30m coffee break", when: "Jul 26, 2026, 9:30 AM" },
-      indonesian: { input: "besok jam 7 pagi kirim laporan", when: "Jul 27, 2026, 7:00 AM" },
+      plain: { input: "in 30m coffee break", when: "Nov 29, 2026, 9:30 AM" },
+      indonesian: { input: "besok jam 7 pagi kirim laporan", when: "Nov 30, 2026, 7:00 AM" },
       absolute: {
         input: "august 17 8am pay the electricity bill",
-        when: "Aug 17, 2026, 8:00 AM",
+        when: "Aug 17, 2027, 8:00 AM",
       },
       typo: {
         input: "tomorow 9am call the dentist",
-        when: "Jul 27, 2026, 9:00 AM",
+        when: "Nov 30, 2026, 9:00 AM",
         autocorrect: { original: "tomorow", corrected: "tomorrow" },
       },
       ai: { input: "sometime after lunch call mum", when: null },
     },
     rows: {
       recurrence: [
-        { title: "standup", when: "Jul 27, 2026, 8:00 AM", recurrence: "every Monday" },
+        { title: "standup", when: "Nov 30, 2026, 8:00 AM", recurrence: "every Monday" },
       ],
       missed: [
-        { title: "pay the electricity bill", when: "Jul 26, 2026, 8:00 AM", missed: true },
-        { title: "team meeting", when: "Jul 28, 2026, 3:00 PM" },
+        { title: "pay the electricity bill", when: "Nov 29, 2026, 8:00 AM", missed: true },
+        { title: "team meeting", when: "Dec 1, 2026, 3:00 PM" },
       ],
-      actions: [{ title: "call the dentist", when: "Jul 27, 2026, 9:00 AM" }],
+      actions: [{ title: "call the dentist", when: "Nov 30, 2026, 9:00 AM" }],
     },
     chains: {
       travel: [
         {
           tag: "travel",
           rows: [
-            { title: "print boarding pass", when: "Jul 27, 2026, 7:30 AM", depth: 1, parent: 1 },
-            { title: "flight to Jakarta", when: "Jul 27, 2026, 9:00 AM", depth: 0, parent: null },
-            { title: "check in to hotel", when: "Jul 27, 2026, 11:30 AM", depth: 1, parent: 1 },
+            { title: "print boarding pass", when: "Nov 30, 2026, 7:30 AM", depth: 1, parent: 1 },
+            { title: "flight to Jakarta", when: "Nov 30, 2026, 9:00 AM", depth: 0, parent: null },
+            { title: "check in to hotel", when: "Nov 30, 2026, 11:30 AM", depth: 1, parent: 1 },
           ],
         },
       ],
@@ -215,10 +223,10 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
         {
           tag: "travel",
           rows: [
-            { title: "flight to Jakarta", when: "Jul 27, 2026, 9:00 AM", depth: 0, parent: null },
+            { title: "flight to Jakarta", when: "Nov 30, 2026, 9:00 AM", depth: 0, parent: null },
             {
               title: "check in to hotel",
-              when: "Jul 27, 2026, 11:30 AM",
+              when: "Nov 30, 2026, 11:30 AM",
               depth: 1,
               parent: 0,
               chips: ["hotel"],
@@ -228,7 +236,7 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
         {
           tag: "work",
           rows: [
-            { title: "team standup", when: "Jul 27, 2026, 2:00 PM", depth: 0, parent: null },
+            { title: "team standup", when: "Nov 30, 2026, 2:00 PM", depth: 0, parent: null },
           ],
         },
       ],
@@ -269,38 +277,38 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
       { name: "Gelap", description: "Bawaan. Nyaman untuk malam hari." },
       { name: "Terang", description: "Permukaan cerah untuk siang hari." },
     ],
-    aiUnderstanding: "Memahami dengan Gemini...",
+    aiUnderstanding: "Memahami dengan AI...",
     placeholder: "20 menit lagi cek oven",
     alert: { title: "rapat tim", body: "Dalam 30 menit: rapat tim" },
     countdownTitle: "kirim laporan",
     captures: {
       // Pinned: these two demonstrate the languages themselves.
-      plain: { input: "in 30m coffee break", when: "26 Jul 2026, 09.30" },
-      indonesian: { input: "besok jam 7 pagi kirim laporan", when: "27 Jul 2026, 07.00" },
-      absolute: { input: "tanggal 17 jam 8 bayar listrik", when: "17 Agu 2026, 08.00" },
+      plain: { input: "in 30m coffee break", when: "29 Nov 2026, 09.30" },
+      indonesian: { input: "besok jam 7 pagi kirim laporan", when: "30 Nov 2026, 07.00" },
+      absolute: { input: "tanggal 17 jam 8 bayar listrik", when: "17 Des 2026, 08.00" },
       typo: {
         input: "besko jam 7 pagi kirim laporan",
-        when: "27 Jul 2026, 07.00",
+        when: "30 Nov 2026, 07.00",
         autocorrect: { original: "besko", corrected: "besok" },
       },
       ai: { input: "nanti setelah makan siang telepon ibu", when: null },
     },
     rows: {
-      recurrence: [{ title: "standup", when: "27 Jul 2026, 08.00", recurrence: "tiap Senin" }],
+      recurrence: [{ title: "standup", when: "30 Nov 2026, 08.00", recurrence: "tiap Senin" }],
       missed: [
-        { title: "bayar listrik", when: "26 Jul 2026, 08.00", missed: true },
-        { title: "meeting bareng tim", when: "28 Jul 2026, 15.00" },
+        { title: "bayar listrik", when: "29 Nov 2026, 08.00", missed: true },
+        { title: "meeting bareng tim", when: "1 Des 2026, 15.00" },
       ],
-      actions: [{ title: "kirim laporan", when: "27 Jul 2026, 07.00" }],
+      actions: [{ title: "kirim laporan", when: "30 Nov 2026, 07.00" }],
     },
     chains: {
       travel: [
         {
           tag: "jalan",
           rows: [
-            { title: "cetak boarding pass", when: "27 Jul 2026, 07.30", depth: 1, parent: 1 },
-            { title: "terbang ke Jakarta", when: "27 Jul 2026, 09.00", depth: 0, parent: null },
-            { title: "check in hotel", when: "27 Jul 2026, 11.30", depth: 1, parent: 1 },
+            { title: "cetak boarding pass", when: "30 Nov 2026, 07.30", depth: 1, parent: 1 },
+            { title: "terbang ke Jakarta", when: "30 Nov 2026, 09.00", depth: 0, parent: null },
+            { title: "check in hotel", when: "30 Nov 2026, 11.30", depth: 1, parent: 1 },
           ],
         },
       ],
@@ -308,10 +316,10 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
         {
           tag: "jalan",
           rows: [
-            { title: "terbang ke Jakarta", when: "27 Jul 2026, 09.00", depth: 0, parent: null },
+            { title: "terbang ke Jakarta", when: "30 Nov 2026, 09.00", depth: 0, parent: null },
             {
               title: "check in hotel",
-              when: "27 Jul 2026, 11.30",
+              when: "30 Nov 2026, 11.30",
               depth: 1,
               parent: 0,
               chips: ["hotel"],
@@ -320,7 +328,7 @@ export const APP_STRINGS: Record<Lang, AppStrings> = {
         },
         {
           tag: "kerja",
-          rows: [{ title: "rapat tim", when: "27 Jul 2026, 14.00", depth: 0, parent: null }],
+          rows: [{ title: "rapat tim", when: "30 Nov 2026, 14.00", depth: 0, parent: null }],
         },
       ],
     },

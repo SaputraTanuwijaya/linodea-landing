@@ -4,7 +4,7 @@
  * These are REAL outputs from Linodea's deterministic parser, captured at a
  * fixed reference time so they stay reproducible:
  *
- *     now = Sunday 26 July 2026, 09:00 (Asia/Jakarta)
+ *     now = Sunday 29 November 2026, 09:00 (Asia/Jakarta)
  *
  * They are hardcoded on purpose. The demo is a curated preset, not a live
  * playground, so the landing page ships no parser code and shares nothing with
@@ -26,7 +26,7 @@ export interface Preset {
    *
    * The app formats with `Intl.DateTimeFormat(undefined, { dateStyle:
    * "medium", timeStyle: "short" })` (see `shared/lib/datetime.ts`), which in
-   * en-US gives "Aug 17, 2026, 8:00 AM", no weekday, 12-hour clock. Match
+   * en-US gives "Dec 17, 2026, 8:00 AM", no weekday, 12-hour clock. Match
    * that shape; do not invent a tidier one.
    */
   when: string;
@@ -43,7 +43,7 @@ export interface Preset {
   tags?: string[];
 }
 
-export const REFERENCE_TIME = "Sunday 26 July 2026, 09:00 (WIB)";
+export const REFERENCE_TIME = "Sunday 29 November 2026, 09:00 (WIB)";
 
 /**
  * Order matters: the rotation opens in English, then alternates. An English
@@ -55,19 +55,19 @@ export const PRESETS: Preset[] = [
     input: "in 30m coffee break",
     lang: "EN",
     title: "coffee break",
-    when: "Jul 26, 2026, 9:30 AM",
+    when: "Nov 29, 2026, 9:30 AM",
   },
   {
     input: "besok jam 7 pagi kirim laporan",
     lang: "ID",
     title: "kirim laporan",
-    when: "Jul 27, 2026, 7:00 AM",
+    when: "Nov 30, 2026, 7:00 AM",
   },
   {
     input: "every monday 8am standup",
     lang: "EN",
     title: "standup",
-    when: "Jul 27, 2026, 8:00 AM",
+    when: "Nov 30, 2026, 8:00 AM",
     tag: "every Monday",
   },
   {
@@ -77,13 +77,13 @@ export const PRESETS: Preset[] = [
     input: "besok jam 2 siang rapat tim #kerja",
     lang: "ID",
     title: "rapat tim",
-    when: "Jul 27, 2026, 2:00 PM",
+    when: "Nov 30, 2026, 2:00 PM",
     tags: ["kerja"],
   },
   {
     input: "tanggal 17 jam 8 bayar listrik",
     lang: "ID",
     title: "bayar listrik",
-    when: "Aug 17, 2026, 8:00 AM",
+    when: "Dec 17, 2026, 8:00 AM",
   },
 ];
