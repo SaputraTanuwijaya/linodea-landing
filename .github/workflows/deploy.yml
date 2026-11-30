@@ -37,6 +37,15 @@ jobs:
         uses: withastro/action@v3
         with:
           node-version: 22
+        env:
+          # The build asks the GitHub API for the app's latest release. Without
+          # a token that call is anonymous, and anonymous calls share a 60/hour
+          # per-IP budget with every other build on the runner's IP, so it gets
+          # a 403 nearly every time. That is why the page advertised v0.1.3 for
+          # three months after v0.1.6 shipped: release.ts caught the error and
+          # fell back, every night, successfully. It now fails the build
+          # instead, so this token is what keeps the deploy green.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
     needs: build

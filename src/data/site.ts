@@ -17,8 +17,10 @@ export const SITE = {
    */
   description:
     "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Source-available, no account, no subscription.",
-  /** Matches apps/desktop/src-tauri/tauri.conf.json at the time of writing. */
-  version: "0.1.3",
+  // No `version` here on purpose. Nothing read this field and it had drifted to
+  // 0.1.3 while the app shipped 0.1.6, which is exactly the hand-maintained
+  // staleness `release.ts` exists to prevent. The live version and installer
+  // link come from the GitHub API at build time; use `getRelease()`.
   author: "Saputra Tanuwijaya",
   year: 2026,
   shortcut: "Ctrl + Alt + Shift + Space",
