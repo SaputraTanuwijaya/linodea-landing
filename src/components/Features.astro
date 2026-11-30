@@ -33,11 +33,11 @@ const features = [
   },
   {
     title: "Yours, on your disk",
-    body: "Reminders live in a local SQLite file. No account, no cloud, no telemetry, and the full source is public, so you can verify precisely that claim.",
+    body: "Reminders live in a local SQLite file. No account, no cloud, no telemetry, and the full source is public, so you can verify precisely that claim. Two things do use the network: Linodea checks for its own updates, and it reaches an AI provider only if you switch that on yourself.",
     icon: "lock",
   },
   {
-    title: "Always watching",
+    title: "Always there",
     body: "It lives in the tray and can start with Windows. A reminder that came due while your machine slept still surfaces when you return, tagged so you know it slipped.",
     icon: "shield",
   },
@@ -46,7 +46,7 @@ const features = [
     // resolve. Whether that reliably covers languages the parser does not
     // speak is untested, so this claims the mechanism, not the outcome.
     title: "AI only if you ask",
-    body: "Bring your own Gemini key and optional assist steps in when the local parser cannot make sense of a phrase, always asking before it saves. Leave it off and nothing changes.",
+    body: "Paste in your own AI API key and optional assist steps in when the local parser cannot make sense of a phrase, always asking before it saves. Leave it off and nothing changes.",
     icon: "sparkles",
   },
 ] as const;

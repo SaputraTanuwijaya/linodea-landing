@@ -207,11 +207,11 @@ export const SECTIONS: CapabilitySection[] = [
         phrase: "Keep it on your disk.",
         label: "Local-first",
         caption:
-          "Reminders live in a local SQLite file. No account, no cloud, no telemetry, and the full source is public so you can verify precisely that claim.",
+          "Reminders live in a local SQLite file. No account, no cloud, no telemetry, and the full source is public so you can verify precisely that claim. Two things do use the network: Linodea checks for its own updates, and it reaches an AI provider only if you switch that on yourself.",
         panel: { kind: "storage" },
       },
       {
-        phrase: "Ask Gemini on request.",
+        phrase: "Add your own AI key.",
         label: "Optional AI",
         caption:
           "Bring your own key and assist steps in only for phrases the local parser cannot resolve. It shows you what it made of them and waits for a second Enter before anything is saved.",
