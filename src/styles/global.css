@@ -96,6 +96,32 @@
     var(--brand-2) 52%,
     var(--brand-3) 100%
   );
+
+  /* One vertical rhythm and one horizontal gutter for the whole page. Change
+     these three values to respace the entire site.
+
+     px, NOT rem, and that is the whole point. The root font-size steps up on
+     wide screens (see @layer base), so every rem value is already multiplied
+     by up to 1.3. A rem-based section padding would scale twice: once from
+     the clamp, once from the root. That compounding is what made sections
+     280px tall on a 1493px-wide laptop. Type still rides the root scale,
+     which is what that system is for. Spacing now does not.
+
+     clamp(floor, fluid, ceiling): the middle term tracks viewport width, the
+     outer two stop it going where the content cannot follow. The ceiling is
+     load-bearing, because .section-shell caps at 96rem while a monitor can
+     be 3440px wide and vw keeps growing long after the content has stopped.
+     The floor matters on phones, where 160px per section was eating a
+     quarter of every screen.
+
+     Known limitation: these track viewport WIDTH, and the thing that runs
+     out on a laptop is HEIGHT. A 1493x736 window is wide and short, and both
+     this and the root scale read it as a big monitor. The deeper fix is a
+     min-height guard on the root scale steps; left alone deliberately,
+     because that moves type as well as spacing. */
+  --space-section: clamp(48px, 32px + 3.5vw, 112px);
+  --space-section-sm: clamp(28px, 18px + 1.9vw, 60px);
+  --space-gutter: clamp(20px, -8px + 5vw, 104px);
 }
 
 /* Expose tokens to Tailwind as utilities: bg-canvas, text-ink, border-line… */
@@ -289,24 +315,21 @@
     width: 100%;
     max-width: 96rem;
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: var(--space-gutter);
   }
 
-  @media (min-width: 768px) {
-    .section-shell {
-      padding-inline: 2.5rem;
-    }
+  /* Vertical rhythm. `section-y` is a standard section, `section-y-sm` a
+     narrow interstitial like the flow strip. Both read the fluid tokens
+     above, so the page respaces from one place instead of nine files.
+
+     These stay utilities rather than becoming @theme entries because the
+     breakpoint variants (sm:, lg:) are exactly what the fluid value replaces
+     and should not be reachable here by accident. */
+  .section-y {
+    padding-block: var(--space-section);
   }
 
-  @media (min-width: 1280px) {
-    .section-shell {
-      padding-inline: 4rem;
-    }
-  }
-
-  @media (min-width: 1536px) {
-    .section-shell {
-      padding-inline: 5rem;
-    }
+  .section-y-sm {
+    padding-block: var(--space-section-sm);
   }
 }
