@@ -87,7 +87,7 @@ export const SECTIONS: CapabilitySection[] = [
         phrase: "Press one shortcut.",
         label: "Global shortcut",
         caption:
-          "The capture bar comes up over whatever you were doing, in any app. Linodea does not have to be the window you are looking at.",
+          "The capture bar comes up over whatever you were doing. Linodea does not have to be the window you are looking at.",
         panel: { kind: "capture", example: "empty" },
       },
       {
@@ -211,10 +211,10 @@ export const SECTIONS: CapabilitySection[] = [
         panel: { kind: "storage" },
       },
       {
-        phrase: "Add your own AI key.",
+        phrase: "Add your own Gemini key.",
         label: "Optional AI",
         caption:
-          "Bring your own key and assist steps in only for phrases the local parser cannot resolve. It shows you what it made of them and waits for a second Enter before anything is saved.",
+          "Gemini is the provider today, and it has a free tier. Assist steps in only for phrases the local parser cannot resolve, shows you what it made of them, and waits for a second Enter before anything is saved.",
         panel: { kind: "capture", example: "ai" },
       },
       {
