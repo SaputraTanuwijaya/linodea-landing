@@ -7,11 +7,13 @@ import { getRelease } from "../data/release";
 // with whatever is actually published on GitHub.
 const release = await getRelease();
 
-// No "free forever" claim: the app is donation-funded now, and optional paid
-// cosmetics may follow. And not "open source": PolyForm Noncommercial is
-// source-available, not an OSI license.
+// "Free" is true today and is not hedged: every feature is included, nothing
+// is paywalled. Still not "free forever" though, because optional paid themes
+// may follow; only the core is promised to stay free, and Support.astro is
+// where that promise is made. And not "open source": PolyForm Noncommercial
+// is source-available, not an OSI license.
 const badges = [
-  "No subscription",
+  "Free, no subscription",
   "Windows",
   "Local-first, no account",
   "Source-available",
@@ -21,7 +23,7 @@ const badges = [
 {/* Top padding is deliberately much smaller than the bottom: the sticky header
     already supplies visual separation, so a large pt just pushes the headline
     below the fold for no benefit. */}
-<section id="top" class="relative overflow-hidden pt-6 pb-20 sm:pt-12 sm:pb-28">
+<section id="top" class="relative overflow-hidden pt-6 sm:pt-12 pb-[var(--space-section)]">
   <!-- ambient brand glow -->
   <div
     class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[32rem] w-[64rem] -translate-x-1/2 opacity-[0.18] blur-3xl"

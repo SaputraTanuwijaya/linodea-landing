@@ -11,12 +11,19 @@ export const SITE = {
   /** Used in <title>, OG tags and the footer. */
   tagline: "Capture a reminder without leaving your work.",
   /**
-   * Deliberately avoids "free" / "free forever" as a promise: the app is
-   * donation-funded today, and optional paid cosmetics (themes) may follow.
-   * "No subscription" and "no account" stay true either way.
+   * "Free" is a claim about the present and it is true: every feature is
+   * included and nothing is paywalled. What stays out is durability language,
+   * "free forever" / "always free" / "no paid features ever", because
+   * optional paid themes may follow and a promise about the future is the one
+   * that gets quoted back at you. The core staying free is the part worth
+   * committing to, and Support.astro is where that commitment is made.
+   *
+   * This also ends a divergence: the app's own Settings > Support panel has
+   * always read "Linodea is free and every feature is included". The site was
+   * the outlier.
    */
   description:
-    "Linodea is a local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Source-available, no account, no subscription.",
+    "Linodea is a free, local-first, keyboard-first desktop reminder app. Press a shortcut, type a reminder in English or Indonesian, hit Enter, and get back to work. Source-available, no account, no subscription.",
   // No `version` here on purpose. Nothing read this field and it had drifted to
   // 0.1.3 while the app shipped 0.1.6, which is exactly the hand-maintained
   // staleness `release.ts` exists to prevent. The live version and installer
