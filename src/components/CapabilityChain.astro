@@ -575,9 +575,26 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
      caption lands level with the bottom of the chain beside it. Below `lg`
      the columns stack and there is nothing to level against, so it reverts to
      a minimum and grows.
+
+     WIDTH, and why `justify-content` is here. The panels are stacked in one
+     auto-sized grid track, so that track is as wide as the WIDEST of them: the
+     row-actions panel, whose Done / Snooze / Edit / Delete buttons are all
+     `shrink-0` exactly as the app draws them. At the column's fixed 28rem that
+     comes to roughly 40px more than the padding box leaves, and an auto track
+     that cannot fit is placed at the start and allowed to run past the end. So
+     every panel sat a half-overflow right of centre, with the full padding on
+     its left and none on its right.
+
+     Centring the track splits that overflow evenly instead. The widest panel
+     keeps a smaller but equal margin, every narrower one is centred in the
+     card, and if a panel ever outgrows the stage again it is symmetric rather
+     than lopsided. Only the inline axis: the block axis is doing the right
+     thing already, and `align-content` would change where the one panel taller
+     than the stage overflows to.
      --------------------------------------------------------------- */
   .cap-stage {
     min-height: 16rem;
+    justify-content: center;
   }
 
   @media (min-width: 1024px) {
