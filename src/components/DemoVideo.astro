@@ -26,9 +26,14 @@
  * The frame, gradient ring and caption are shared by both states, so the layout
  * does not shift when the clip lands.
  *
- * IT IS NOT A PLAYER. The clip autoplays, loops, is silent and has no controls
- * and no hit target at all. It is a moving picture of the product sitting in
- * the hero, and it should read as one.
+ * IT IS NOT A PLAYER. The clip autoplays, loops, is silent, and the video
+ * element itself has no controls and no hit target at all. It is a moving
+ * picture of the product sitting in the hero, and it should read as one.
+ *
+ * The single exception is a pause button beside it, hidden until the frame is
+ * hovered or it takes keyboard focus. That is not a player creeping back in,
+ * it is WCAG 2.2.2: motion that starts on its own and runs past five seconds
+ * needs a way to stop it. See the comment on the button itself.
  *
  * WHAT "UNDOWNLOADABLE" ACTUALLY BUYS, because the honest answer matters more
  * here than the comforting one. This is a static site on GitHub Pages: the mp4
@@ -100,11 +105,12 @@ console.info(
 <figure class="w-full">
   <div class="brand-ring rounded-2xl p-1 shadow-2xl shadow-black/25">
     <div
-      class="relative aspect-video w-full overflow-hidden rounded-xl bg-surface"
+      class="demo-frame relative aspect-video w-full overflow-hidden rounded-xl bg-surface"
     >
       {
         hasVideo ? (
-          /* object-contain, not cover: a recording that is not exactly 16:9
+          <>
+          {/* object-contain, not cover: a recording that is not exactly 16:9
              letterboxes against the surface instead of cropping the capture
              bar out of frame, and losing the subject is the worse failure.
 
@@ -121,7 +127,7 @@ console.info(
              to tidy up: Astro types that one in camelCase while its neighbour
              `disablepictureinpicture` is all lowercase, and matching each of
              them is what keeps `astro check` quiet. Attribute names are case
-             insensitive, so both ship lowercase regardless. */
+             insensitive, so both ship lowercase regardless. */}
           <video
             class="pointer-events-none h-full w-full select-none object-contain"
             src={asset(VIDEO_PATH)}
@@ -137,6 +143,41 @@ console.info(
             draggable={false}
             data-demo-video
           />
+
+          {/*
+            The one control, and the only reason it exists.
+
+            WCAG 2.2.2 asks for a way to stop motion that starts on its own,
+            runs past five seconds and sits beside other content. This clip is
+            sixteen seconds and loops, so it qualifies squarely, and without
+            this the hero fails that criterion outright.
+
+            It is scoped to exactly that: pause and resume, nothing else. No
+            scrubber, no volume, no fullscreen, no overflow menu. Hidden until
+            the frame is hovered or the button itself takes keyboard focus, so
+            the clip reads as a picture until somebody actually wants it to
+            stop, and permanently visible where there is no hover to rely on.
+
+            It sits next to the video rather than on it because the video is
+            `pointer-events: none` and cannot be clicked by design. This is a
+            real button in the tab order, which is also what makes the
+            mechanism reachable without a mouse.
+          */}
+          <button
+            type="button"
+            class="demo-toggle absolute bottom-3 right-3 grid size-9 place-items-center rounded-lg border border-line bg-canvas/75 text-ink-dim backdrop-blur-sm transition-colors hover:bg-elevated hover:text-ink"
+            aria-label="Pause the demo clip"
+            data-demo-toggle
+          >
+            <svg class="demo-icon-pause size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+            <svg class="demo-icon-play size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z" />
+            </svg>
+          </button>
+          </>
         ) : (
           <>
             {/* ambient wash so the empty frame still feels designed */}
@@ -196,27 +237,95 @@ console.info(
 </figure>
 
 <script>
-  // The global reduced-motion rule in global.css only neuters CSS animations,
-  // and video playback is not one of them. A clip that loops forever is exactly
-  // what that preference is asking us not to do, so it is held on its first
-  // frame instead.
-  //
-  // There is no longer a control to hand playback back with, so for these
-  // visitors the demo is a still. That is the right trade for the preference
-  // they set, and the capture bar in the mini-trial below is live and
-  // steppable, so the product is still demonstrated further down the page.
   const video = document.querySelector("[data-demo-video]");
+  const toggle = document.querySelector("[data-demo-toggle]");
 
-  if (
-    video instanceof HTMLVideoElement &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    video.autoplay = false;
-    video.pause();
+  if (video instanceof HTMLVideoElement) {
+    // The global reduced-motion rule in global.css only neuters CSS
+    // animations, and video playback is not one of them. A clip that loops
+    // forever is exactly what that preference is asking us not to do, so it
+    // is held on its first frame and the button offers it back on request.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.autoplay = false;
+      video.pause();
+    }
+
+    if (toggle instanceof HTMLButtonElement) {
+      /**
+       * Driven by the video's own events, not by what the last click asked
+       * for. Playback stops for reasons no click knows about: the
+       * reduced-motion branch above, a browser refusing to autoplay, a
+       * background tab. Reading the element is the only way the icon and the
+       * label cannot end up describing a state the clip is not in.
+       */
+      const sync = () => {
+        const paused = video.paused;
+        toggle.dataset.paused = String(paused);
+        toggle.setAttribute(
+          "aria-label",
+          paused ? "Play the demo clip" : "Pause the demo clip",
+        );
+      };
+
+      video.addEventListener("play", sync);
+      video.addEventListener("pause", sync);
+      toggle.addEventListener("click", () => {
+        if (video.paused) void video.play();
+        else video.pause();
+      });
+
+      sync();
+    }
   }
 </script>
 
 <style>
+  /* ---------------------------------------------------------------
+     The pause control.
+
+     Out of the way until it is wanted: transparent by default, brought up by
+     hovering anywhere on the frame or by giving the button keyboard focus.
+     Opacity rather than `display`, so it stays in the tab order and a
+     keyboard visitor can always reach it even while it is invisible.
+
+     Where there is no hover to rely on, which is every touch screen, it is
+     simply always visible. A control that only appears on hover is no
+     control at all on a phone, and WCAG 2.2.2 does not have a mobile
+     exemption.
+     --------------------------------------------------------------- */
+  .demo-toggle {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--anim-ease),
+      background-color 180ms var(--anim-ease),
+      color 180ms var(--anim-ease);
+  }
+
+  .demo-frame:hover .demo-toggle,
+  .demo-toggle:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .demo-toggle {
+      opacity: 1;
+    }
+  }
+
+  /* One icon at a time. The button carries the state so the stylesheet and
+     the accessible name are set from the same place in `sync()`. */
+  .demo-toggle .demo-icon-play {
+    display: none;
+  }
+
+  .demo-toggle[data-paused="true"] .demo-icon-pause {
+    display: none;
+  }
+
+  .demo-toggle[data-paused="true"] .demo-icon-play {
+    display: block;
+  }
+
   .demo-pulse {
     position: relative;
   }
