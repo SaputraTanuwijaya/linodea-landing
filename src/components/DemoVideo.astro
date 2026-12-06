@@ -25,6 +25,29 @@
  *
  * The frame, gradient ring and caption are shared by both states, so the layout
  * does not shift when the clip lands.
+ *
+ * IT IS NOT A PLAYER. The clip autoplays, loops, is silent and has no controls
+ * and no hit target at all. It is a moving picture of the product sitting in
+ * the hero, and it should read as one.
+ *
+ * WHAT "UNDOWNLOADABLE" ACTUALLY BUYS, because the honest answer matters more
+ * here than the comforting one. This is a static site on GitHub Pages: the mp4
+ * is a public file at a stable URL, the URL is in the page source, and it is in
+ * the network log of every visit. Nothing in this file changes that, and
+ * nothing in any file could. What the attributes below do is close the easy
+ * paths, which is the whole of what is available short of DRM:
+ *
+ *   controlslist="nodownload"   no download item, if a UA shows controls anyway
+ *   disablepictureinpicture     no popping it out into its own window
+ *   disableremoteplayback       no casting it to a device
+ *   pointer-events: none        no right-click "Save video as..."
+ *   draggable={false}           no dragging the frame onto a desktop
+ *
+ * That stops a casual visitor saving it in one gesture. It does not stop
+ * anyone who opens the network tab, and it is not meant to. Real protection
+ * means encrypted packaging and a licence server, which for a product demo
+ * that exists to be seen would cost more than the clip is worth. If a clip
+ * ever genuinely must not leave, the answer is not to publish it.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -84,18 +107,34 @@ console.info(
           /* object-contain, not cover: a recording that is not exactly 16:9
              letterboxes against the surface instead of cropping the capture
              bar out of frame, and losing the subject is the worse failure.
-             Controls stay because an autoplaying loop the visitor cannot stop
-             is the thing WCAG 2.2.2 asks us not to ship. */
+
+             NO CONTROLS, AND NOTHING TO CLICK. This is meant to read as a
+             moving picture of the product, not as a player someone is invited
+             to operate: no scrubber, no fullscreen, no volume, no overflow
+             menu, no picture-in-picture, no casting. `pointer-events: none`
+             finishes the job by removing the element as a hit target
+             altogether, which also means a right-click lands on the frame
+             behind it and gets the ordinary page menu rather than "Save video
+             as...". See the note on the limits of that below.
+
+             `disableRemotePlayback` is camelCase on purpose and is not a typo
+             to tidy up: Astro types that one in camelCase while its neighbour
+             `disablepictureinpicture` is all lowercase, and matching each of
+             them is what keeps `astro check` quiet. Attribute names are case
+             insensitive, so both ship lowercase regardless. */
           <video
-            class="h-full w-full object-contain"
+            class="pointer-events-none h-full w-full select-none object-contain"
             src={asset(VIDEO_PATH)}
             poster={hasPoster ? asset(POSTER_PATH) : undefined}
             autoplay
             loop
             muted
             playsinline
-            controls
             preload="metadata"
+            controlslist="nodownload noplaybackrate noremoteplayback"
+            disablepictureinpicture
+            disableRemotePlayback
+            draggable={false}
             data-demo-video
           />
         ) : (
@@ -159,8 +198,13 @@ console.info(
 <script>
   // The global reduced-motion rule in global.css only neuters CSS animations,
   // and video playback is not one of them. A clip that loops forever is exactly
-  // what that preference is asking us not to do, so pause it and let the
-  // controls hand playback back to the visitor.
+  // what that preference is asking us not to do, so it is held on its first
+  // frame instead.
+  //
+  // There is no longer a control to hand playback back with, so for these
+  // visitors the demo is a still. That is the right trade for the preference
+  // they set, and the capture bar in the mini-trial below is live and
+  // steppable, so the product is still demonstrated further down the page.
   const video = document.querySelector("[data-demo-video]");
 
   if (
