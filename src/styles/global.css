@@ -333,3 +333,102 @@
     padding-block: var(--space-section-sm);
   }
 }
+
+/* ---------------------------------------------------------------
+   The theme switch.
+
+   ONE motion, not two. `document.startViewTransition()` snapshots the page
+   either side of the `data-theme` flip, and `theme-wave.ts` generates a pair
+   of clip paths that are animated over those two snapshots together:
+
+     ::view-transition-new(root)   an undulating front opening from the toggle
+     ::view-transition-old(root)   everything else, with that front punched
+                                   out of it, and a few thin undulating rings
+                                   punched out ahead of it
+
+   Where neither snapshot paints you see this element, `::view-transition`,
+   which is their shared ancestor and sits behind both. Giving it a gradient
+   is what puts colour in the wave: the rings are holes, not an overlay, so
+   they cost nothing extra to draw and cannot land out of step with the front.
+
+   There is no second beat to go out of time with, which is the point. An
+   overlay drawn in the page cannot help here at all: while a view transition
+   runs, the real DOM is not painted, so anything animating down there is
+   invisible for exactly as long as the transition lasts.
+
+   Everything geometric is in `src/lib/theme-wave.ts`, including the duration.
+   What lives here is the palette, because it is a theme token like any other.
+
+   These rules are deliberately OUTSIDE every `@layer`. The view-transition
+   pseudo-elements have a UA stylesheet of their own and are not reachable
+   from Tailwind layers; unlayered rules outrank layered ones, which is what
+   makes `animation: none` below actually stick.
+
+   Known and accepted: the hero clip is a still frame for the length of the
+   switch, because a snapshot is a picture. At ~600ms nobody reads it as a
+   stall.
+   --------------------------------------------------------------- */
+
+:root {
+  /* The origin, in viewport pixels, written by the toggle's click handler
+     before anything animates. The default aims at the top centre, which is
+     only what a switch fired some other way would use. */
+  --theme-x: 50%;
+  --theme-y: 0%;
+}
+
+/* The light behind the wave, read from the button outward: a ring is at its
+   palest as it leaves the button and has gone magenta by the time it leaves
+   the screen.
+
+   WHICH THEME SELECTS WHICH. These are keyed on the theme the page is
+   ARRIVING at, because `data-theme` has already flipped by the time the
+   pseudo-elements exist. But the rings are holes punched in the OUTGOING
+   snapshot, so what surrounds them is the theme being left behind, and that
+   is what they have to contrast with. The two are therefore crossed over
+   from what reads naturally here, and getting it the other way round is not
+   a subtle error: white rings over the near-white page simply are not there.
+
+   Arriving at light means leaving dark, so that wave is white at the core.
+   Arriving at dark means leaving light, so that one stays in saturated
+   violet and never goes near white. */
+[data-theme="light"] {
+  --theme-wave: radial-gradient(
+    circle at var(--theme-x) var(--theme-y),
+    rgb(255 255 255) 0%,
+    rgb(205 188 255) 16%,
+    var(--brand-1) 46%,
+    var(--brand-2) 100%
+  );
+}
+
+[data-theme="dark"] {
+  --theme-wave: radial-gradient(
+    circle at var(--theme-x) var(--theme-y),
+    rgb(124 77 255) 0%,
+    var(--brand-1) 34%,
+    var(--brand-2) 100%
+  );
+}
+
+::view-transition {
+  background-image: var(--theme-wave);
+}
+
+/* The UA cross-fades the two snapshots with `mix-blend-mode: plus-lighter`.
+   Left in place it runs underneath the wave, washes out the moving edge, and
+   lets the gradient bleed through the old theme everywhere at once. Both are
+   cleared; the script animates the clips instead. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 0;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}

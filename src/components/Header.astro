@@ -104,17 +104,146 @@ const release = await getRelease();
 </style>
 
 <script>
+  /**
+   * Flipping the theme as one wave out of the button.
+   *
+   * `document.startViewTransition()` captures the page either side of the
+   * swap and hands us two stacked snapshots, the outgoing theme and the
+   * incoming one. `theme-wave.ts` generates a clip path for each, frame by
+   * frame, and this animates them in lockstep: an undulating front opening
+   * from the button, with thin rings punched out of the old theme ahead of
+   * it. The gradient behind both shows through the holes. The CSS side, and
+   * why the colour has to live behind rather than on top, is at the foot of
+   * `global.css`.
+   *
+   * The swap itself is unconditional. Every branch below changes only how it
+   * is dressed, so a browser without view transitions, a visitor who asked
+   * for less motion, and a blocked localStorage all still get the theme they
+   * clicked for.
+   */
+  import { waveClips } from "../lib/theme-wave";
+
   const STORAGE_KEY = "linodea.theme.v1";
+
+  /**
+   * How long the wave takes. Lives here rather than in CSS because the
+   * animation is built in script: there is no stylesheet rule to read it
+   * from, and a token nothing reads is worse than no token.
+   *
+   * LINEAR, and NOT the site's `--anim-ease`, which is the one place this
+   * animation does not follow the house curve.
+   *
+   * `--anim-ease` is tuned for short reveals and is violently front loaded.
+   * Measured on this wave it put the front across the whole screen inside
+   * the first 100ms of a 620ms run: the rings were gone before you could
+   * see them, and the remaining 500ms was a still frame.
+   *
+   * Softer curves only move the problem. The front has to reach the far
+   * corner near the END of the run or the tail is dead time, and solving
+   * `1 - (1 - u)^k = 0.85` at `u = 0.85` gives `k = 1`. The curve that puts
+   * a travelling wave where it should be at every instant IS linear, which
+   * is also how a real ripple moves: constant speed, no acceleration. The
+   * only easing left is physical, the wobble's troughs filling the last
+   * corner, and that reads as a settle on its own.
+   */
+  const WAVE_MS = 600;
+  const WAVE_EASE = "linear";
+
+  /**
+   * `startViewTransition` is not in every TypeScript DOM lib yet, and this
+   * file is type-checked on every build. Narrowing it here keeps the feature
+   * detection honest: one optional call rather than a cast that would also
+   * swallow a genuine typo.
+   */
+  type ViewTransition = {
+    /** Rejects with an AbortError when a later switch skips this one. */
+    ready: Promise<void>;
+    /** Resolves once the pseudo-elements are gone, skipped or not. */
+    finished: Promise<void>;
+  };
+
+  type ViewTransitionDocument = Document & {
+    startViewTransition?: (update: () => void) => ViewTransition;
+  };
+
+  const doc = document as ViewTransitionDocument;
+  const root = document.documentElement;
   const toggle = document.getElementById("theme-toggle");
 
-  toggle?.addEventListener("click", () => {
-    const next =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+  /**
+   * The theme the page is HEADING FOR, which is not always the one in the
+   * DOM.
+   *
+   * A view transition does not run its update callback inline: the browser
+   * captures the outgoing snapshot first and applies the change a frame or
+   * two later. So a second click inside that window reads `data-theme`
+   * before the first switch has landed, works out the same "next" theme, and
+   * the flip quietly swallows itself. Three fast taps ended up one short.
+   *
+   * Tracking the intent synchronously is what makes a fast double-tap land
+   * where you would expect. The DOM is the source of truth at load; from the
+   * first click on, this is.
+   */
+  let intended: "dark" | "light" = root.dataset.theme === "light" ? "light" : "dark";
+
+  function applyTheme(next: "dark" | "light") {
+    root.dataset.theme = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
       /* Storage blocked, the toggle still works for this session. */
     }
+  }
+
+  toggle?.addEventListener("click", () => {
+    const next = intended === "dark" ? "light" : "dark";
+    intended = next;
+
+    // Read live rather than cached at load. People turn this on mid-session,
+    // and the next thing they do is usually test it.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (still || !doc.startViewTransition) {
+      applyTheme(next);
+      return;
+    }
+
+    // Measured per click, not once: the header is sticky, the layout
+    // reflows, and on a phone the GitHub link is hidden so the button sits
+    // somewhere else entirely.
+    const box = toggle.getBoundingClientRect();
+    const origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+
+    // The gradient behind the snapshots is centred on the same point, so the
+    // wave is palest where it leaves the button.
+    root.style.setProperty("--theme-x", `${origin.x}px`);
+    root.style.setProperty("--theme-y", `${origin.y}px`);
+
+    // Built before the transition starts, so the few milliseconds of string
+    // work land while the page is still live rather than inside the window
+    // where it is frozen on a snapshot.
+    const { incoming, outgoing } = waveClips(origin, window.innerWidth, window.innerHeight);
+
+    const transition = doc.startViewTransition(() => applyTheme(next));
+
+    // A second click skips the first transition, and a skipped transition
+    // rejects `ready`. Nothing here waits on it, so without this the console
+    // fills with uncaught AbortErrors on every fast double-tap.
+    transition.ready
+      .then(() => {
+        const timing: KeyframeAnimationOptions = {
+          duration: WAVE_MS,
+          easing: WAVE_EASE,
+        };
+
+        // Attached once `ready` resolves, which is when the pseudo-elements
+        // exist. Both tracks share a duration and an easing, so the rings
+        // and the front cannot drift apart.
+        root.animate(incoming, { ...timing, pseudoElement: "::view-transition-new(root)" });
+        root.animate(outgoing, { ...timing, pseudoElement: "::view-transition-old(root)" });
+      })
+      .catch(() => {
+        /* Superseded by a later switch, which is doing the animating now. */
+      });
   });
 </script>
