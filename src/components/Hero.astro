@@ -8,10 +8,11 @@ import { getRelease } from "../data/release";
 const release = await getRelease();
 
 // "Free" is true today and is not hedged: every feature is included, nothing
-// is paywalled. Still not "free forever" though, because optional paid themes
-// may follow; only the core is promised to stay free, and Support.astro is
-// where that promise is made. And not "open source": PolyForm Noncommercial
-// is source-available, not an OSI license.
+// is paywalled. Present tense only, though. No "free forever", no "always
+// free", no "the core will always be free", and no hint of future pricing in
+// either direction: nobody can guarantee any of it, and the present-tense
+// claim is enough. And not "open source": PolyForm Noncommercial is
+// source-available, not an OSI license.
 const badges = [
   "Free, no subscription",
   "Windows",

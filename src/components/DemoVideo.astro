@@ -231,8 +231,11 @@ console.info(
     </div>
   </div>
 
-  <figcaption class="mt-4 text-center text-sm text-ink-mute">
-    Press the shortcut anywhere, type a reminder, press Enter.
+  {/* Names the real keys. This line is the one place above the fold that
+      says what to press, now that the four-step strip under the hero is gone. */}
+  <figcaption class="mt-4 text-center text-sm leading-relaxed text-ink-mute">
+    Press <kbd class="whitespace-nowrap rounded-md border border-line bg-elevated px-1.5 py-0.5 font-mono text-xs text-ink-dim">{SITE.shortcut}</kbd>{" "}
+    anywhere, type a reminder, press Enter.
   </figcaption>
 </figure>
 
