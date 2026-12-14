@@ -88,8 +88,8 @@ if (!existsSync(publicDir)) {
 const hasVideo = existsSync(join(publicDir, VIDEO_PATH));
 const hasPoster = existsSync(join(publicDir, POSTER_PATH));
 
-// Same base-aware helper as Support.astro: the site deploys under a repo-name
-// prefix, so a bare "/demo/..." would 404 in production but work in dev.
+// Same base-aware helper as Support.astro. The site is served from the root of
+// linodea.app today, but this keeps "/demo/..." correct if `base` returns.
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const asset = (path: string) => `${base}/${path}`.replace(/\/{2,}/g, "/");
 

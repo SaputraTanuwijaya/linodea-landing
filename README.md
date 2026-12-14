@@ -19,17 +19,13 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:4321/linodea-landing**.
-
-The `/linodea-landing` path matters: the site is configured for GitHub Pages as
-a project site (`base` in `astro.config.mjs`), so it is served under that prefix
-in development too.
+Then open **http://localhost:4321**.
 
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Dev server with hot reload |
 | `npm run build` | Type-check (`astro check`) and build to `dist/` |
-| `npm run preview` | Serve the built output, use this to confirm the base path resolves |
+| `npm run preview` | Serve the built output, as production will |
 
 ## How it stays in sync with the app
 
@@ -82,9 +78,14 @@ Pushes to `main` build and deploy via `.github/workflows/deploy.yml`.
 
 One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
+The site is served at **https://linodea.app**. The custom domain is set in
+**Settings → Pages → Custom domain**, not in a `CNAME` file, because GitHub
+ignores `CNAME` files on Actions deploys. DNS is on Cloudflare, with every record
+set to DNS only (grey cloud) so GitHub can issue the HTTPS certificate. The old
+`saputratanuwijaya.github.io/linodea-landing` address redirects here.
+
 > GitHub Pages does not serve private repositories on the free plan. The repo
-> must be public for the site to go live, or deploy to Netlify/Vercel instead -
-> both of which also remove the need for the `base` path.
+> must be public for the site to go live.
 
 ## License
 
