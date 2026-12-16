@@ -164,8 +164,8 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
           aria-orientation="vertical"
         >
           {
-            indexed.map((section) => (
-              <div class="cap-group" style={`--spine: ${tagColor(section.tag)}`}>
+            indexed.map((section, g) => (
+              <div class="cap-group" style={`--spine: ${tagColor(section.tag)}; --g: ${g}`}>
                 {/*
                   The tag is the ROOT NODE, not a heading above the rows.
 
@@ -200,7 +200,7 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
                           shape.lanes.length > 0 && "has-lane",
                           shape.tail && "has-tail",
                         ]}
-                        style={`--depth: ${shape.depth}; --elbow: ${shape.elbowLane}; --lane: ${shape.lanes[0] ?? 0}`}
+                        style={`--depth: ${shape.depth}; --elbow: ${shape.elbowLane}; --lane: ${shape.lanes[0] ?? 0}; --i: ${i}`}
                         role="tab"
                         aria-selected={index === 0 ? "true" : "false"}
                         aria-controls={`cap-caption-${index}`}
@@ -545,6 +545,96 @@ const LANE_SLOTS = Math.max(1, MAX_DEPTH - 1);
   .cap-row.is-on .cap-dot {
     opacity: 1;
     transform: scale(1.25);
+  }
+
+  /* ---------------------------------------------------------------
+     Growing the chain in.
+
+     The chain sits inside a `.reveal` block, so the page's one scroll
+     observer already marks the moment it comes into view. Until then the
+     four trees are folded away; after it, each grows from its root down:
+     the root node, then row by row the connector draws downward, the node
+     pops and the label slides in, the four groups a beat apart.
+
+     Only `clip-path`, `scale`, `translate` and `opacity` move. `scale` and
+     `translate` are the standalone properties, not `transform`, so they
+     stack with the `transform: scale(1.25)` the active row already uses
+     instead of fighting it.
+
+     The hidden state is scoped to `.js` like every reveal, so without
+     JavaScript the chain is simply there.
+     --------------------------------------------------------------- */
+  .cap-group {
+    --grow-root: calc(var(--g, 0) * 140ms + 150ms);
+  }
+
+  /* On the row, not the group: a custom property is resolved where it is
+     declared, and `--i` only exists on the row. Declared on the group, every
+     row inherited the same i = 0 and popped at once. */
+  .cap-row {
+    --grow-row: calc(var(--grow-root) + 160ms + var(--i, 0) * 90ms);
+  }
+
+  .cap-root-dot {
+    transition: scale 420ms var(--anim-ease) var(--grow-root);
+  }
+
+  .cap-root::after,
+  .cap-elbow,
+  .cap-tail,
+  .cap-lane {
+    transition: clip-path 300ms ease-out var(--grow-row);
+  }
+
+  .cap-root::after {
+    transition-delay: calc(var(--grow-root) + 80ms);
+  }
+
+  .cap-dot {
+    transition:
+      opacity 240ms var(--anim-ease),
+      transform 240ms var(--anim-ease),
+      scale 420ms var(--anim-ease) calc(var(--grow-row) + 200ms);
+  }
+
+  .cap-label {
+    transition:
+      color 240ms var(--anim-ease),
+      opacity 500ms var(--anim-ease) calc(var(--grow-row) + 220ms),
+      translate 500ms var(--anim-ease) calc(var(--grow-row) + 220ms);
+  }
+
+  :global(.js .reveal:not(.is-visible)) .cap-root-dot,
+  :global(.js .reveal:not(.is-visible)) .cap-dot {
+    scale: 0;
+  }
+
+  /* Drawn top to bottom: the bottom inset shrinks from 100% to 0. */
+  :global(.js .reveal:not(.is-visible)) .cap-root::after,
+  :global(.js .reveal:not(.is-visible)) .cap-elbow,
+  :global(.js .reveal:not(.is-visible)) .cap-tail,
+  :global(.js .reveal:not(.is-visible)) .cap-lane {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  :global(.js .reveal:not(.is-visible)) .cap-label {
+    opacity: 0;
+    translate: -6px 0;
+  }
+
+  .cap-root::after,
+  .cap-elbow,
+  .cap-tail,
+  .cap-lane {
+    clip-path: inset(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cap-group,
+    .cap-row {
+      --grow-root: 0ms;
+      --grow-row: 0ms;
+    }
   }
 
   .cap-row.is-on .cap-label,
