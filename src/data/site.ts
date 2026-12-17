@@ -31,6 +31,12 @@ export const SITE = {
   author: "Saputra Tanuwijaya",
   year: 2026,
   shortcut: "Ctrl + Alt + Shift + Space",
+  /**
+   * Cloudflare Web Analytics site token. Cookieless visit counting, no banner
+   * needed. Public by design: it ships in the page. Empty means the beacon
+   * is not rendered at all.
+   */
+  analyticsToken: "eb02c3df0d0d4e0bb54174c706ce62e1",
 } as const;
 
 export const LINKS = {
